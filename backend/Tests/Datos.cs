@@ -49,3 +49,23 @@ public static class DatosPedido
     public static Task<HttpResponseMessage> ValorarAsync(this HttpClient c, int id, ValoracionRequest req) =>
         c.PostAsJsonAsync($"/api/pedidos/{id}/valoracion", req, TestJson.Opciones);
 }
+
+public static class DatosStaff
+{
+    public static Task<HttpResponseMessage> LoginAsync(this HttpClient c, string usuario, string password) =>
+        c.PostAsJsonAsync("/api/auth/login", new LoginRequest(usuario, password), TestJson.Opciones);
+
+    /// <summary>Cliente HTTP con el Bearer del personal ya puesto.</summary>
+    public static async Task<HttpClient> CrearClienteStaffAsync(this ApiFactory f)
+    {
+        var c = f.CrearCliente();
+        var r = await c.LoginAsync(ApiFactory.StaffUsuario, ApiFactory.StaffPassword);
+        r.EnsureSuccessStatusCode();
+        var login = await r.LeerAsync<LoginResponse>();
+        c.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", login.Token);
+        return c;
+    }
+
+    public static Task<HttpResponseMessage> CambiarEstadoAsync(this HttpClient c, int id, string estado) =>
+        c.PatchAsJsonAsync($"/api/staff/pedidos/{id}/estado", new CambiarEstadoRequest(estado), TestJson.Opciones);
+}

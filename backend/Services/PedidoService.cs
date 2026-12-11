@@ -125,6 +125,52 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
         return Resultado<bool>.Exito(true);
     }
 
+    public async Task<List<PedidoStaffDto>> ListarActivosAsync(CancellationToken ct) =>
+        await db.Pedidos.AsNoTracking()
+            .Where(p => p.Estado != EstadoPedido.Entregado && p.Estado != EstadoPedido.Cancelado)
+            .OrderBy(p => p.CreadoEn).ThenBy(p => p.Id)
+            .Select(ProyeccionStaff)
+            .ToListAsync(ct);
+
+    public async Task<Resultado<PedidoStaffDto>> CambiarEstadoAsync(int id, string? estado, CancellationToken ct)
+    {
+        // Solo nombres exactos del enum: se rechazan números ("1"), combinaciones ("A,B") y vacíos.
+        var nombre = Enum.GetNames<EstadoPedido>()
+            .FirstOrDefault(n => string.Equals(n, estado?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (nombre is null)
+            return ErrorApi.Invalido("estado_invalido", "Estado desconocido.");
+        var nuevo = Enum.Parse<EstadoPedido>(nombre);
+
+        var pedido = await db.Pedidos.FirstOrDefaultAsync(p => p.Id == id, ct);
+        if (pedido is null) return PedidoNoEncontrado();
+
+        if (!TransicionesPedido.EsValida(pedido.Estado, nuevo))
+            return TransicionInvalida(pedido.Estado, nuevo);
+
+        pedido.Estado = nuevo;
+        pedido.ActualizadoEn = reloj.GetUtcNow().UtcDateTime;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Otro dispositivo cambió el pedido entre la lectura y la escritura.
+            return ErrorApi.Conflicto("transicion_invalida", "El pedido fue actualizado por otra persona. Recarga la lista.");
+        }
+
+        var dto = await db.Pedidos.AsNoTracking().Where(p => p.Id == id).Select(ProyeccionStaff).SingleAsync(ct);
+        return Resultado<PedidoStaffDto>.Exito(dto);
+    }
+
+    private static readonly System.Linq.Expressions.Expression<Func<Pedido, PedidoStaffDto>> ProyeccionStaff = p =>
+        new PedidoStaffDto(p.Id, p.Mesa!.Numero, p.Estado, p.Total, p.Nota, p.Idioma, p.CreadoEn, p.ActualizadoEn,
+            p.Detalles.OrderBy(d => d.Id).Select(d => new LineaPedidoDto(
+                d.ProductoId, d.Producto!.NombreEs, d.Producto.NombreEn, d.Cantidad, d.PrecioUnitario, d.Subtotal)).ToList());
+
+    private static ErrorApi TransicionInvalida(EstadoPedido desde, EstadoPedido hacia) =>
+        ErrorApi.Conflicto("transicion_invalida", $"No se puede pasar de {desde} a {hacia}.");
+
     /// <summary>Devuelve el pedido solo si el token de seguimiento coincide.</summary>
     private async Task<Pedido?> CargarConTokenAsync(int id, string? token, CancellationToken ct)
     {
