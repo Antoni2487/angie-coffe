@@ -37,6 +37,8 @@ public class StaffTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [InlineData("PATCH", "/api/staff/productos/1/disponibilidad")]
     [InlineData("GET", "/api/staff/productos")]
     [InlineData("GET", "/api/staff/mesas")]
+    [InlineData("GET", "/api/staff/metricas")]
+    [InlineData("GET", "/api/staff/export/pedidos.csv")]
     public async Task Staff_sin_token_401(string metodo, string url)
     {
         var req = new HttpRequestMessage(new HttpMethod(metodo), url) { Content = JsonContent.Create(new { }) };

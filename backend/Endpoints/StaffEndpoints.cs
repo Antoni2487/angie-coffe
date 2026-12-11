@@ -7,6 +7,25 @@ namespace AngieCoffe.Api.Endpoints;
 
 public static class StaffEndpoints
 {
+    private static bool LeerRango(string? desde, string? hasta, out DateOnly? d, out DateOnly? h, out ErrorApi? error)
+    {
+        d = h = null;
+        error = ErrorApi.Invalido("rango_invalido", "Usa fechas con formato AAAA-MM-DD y 'desde' anterior o igual a 'hasta'.");
+        if (!string.IsNullOrEmpty(desde))
+        {
+            if (!DateOnly.TryParseExact(desde, "yyyy-MM-dd", out var x)) return false;
+            d = x;
+        }
+        if (!string.IsNullOrEmpty(hasta))
+        {
+            if (!DateOnly.TryParseExact(hasta, "yyyy-MM-dd", out var y)) return false;
+            h = y;
+        }
+        if (d is not null && h is not null && d > h) return false;
+        error = null;
+        return true;
+    }
+
     public static RouteGroupBuilder MapStaffEndpoints(this RouteGroupBuilder staff)
     {
         staff.MapGet("/pedidos", async (string? estado, PedidoService servicio, CancellationToken ct) =>
@@ -37,6 +56,23 @@ public static class StaffEndpoints
             Results.Ok(await db.Mesas.AsNoTracking().OrderBy(m => m.Numero)
                 .Select(m => new MesaStaffDto(m.Id, m.Numero, m.Codigo, m.Activa))
                 .ToListAsync(ct)));
+
+        staff.MapGet("/metricas", async (string? desde, string? hasta, MetricasService metricas, CancellationToken ct) =>
+        {
+            if (!LeerRango(desde, hasta, out var d, out var h, out var error)) return error!.ToResult();
+            return Results.Ok(await metricas.CalcularAsync(d, h, ct));
+        });
+
+        staff.MapGet("/export/pedidos.csv", async (string? desde, string? hasta, CsvExporter exporter, Hora hora, CancellationToken ct) =>
+        {
+            if (!LeerRango(desde, hasta, out var d, out var h, out var error)) return error!.ToResult();
+            var filas = await exporter.FilasAsync(d, h, ct);
+            var bytes = System.Text.Encoding.UTF8.GetPreamble()
+                .Concat(System.Text.Encoding.UTF8.GetBytes(CsvExporter.Escribir(filas))).ToArray();
+            var ini = d ?? h ?? hora.HoyLocal();
+            var fin = h ?? d ?? hora.HoyLocal();
+            return Results.File(bytes, "text/csv; charset=utf-8", $"pedidos-{ini:yyyy-MM-dd}-{fin:yyyy-MM-dd}.csv");
+        });
 
         return staff;
     }

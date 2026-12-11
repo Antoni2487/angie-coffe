@@ -22,6 +22,9 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(config.GetConnectio
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PedidoService>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<Hora>();
+builder.Services.AddScoped<MetricasService>();
+builder.Services.AddScoped<CsvExporter>();
 
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

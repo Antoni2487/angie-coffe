@@ -69,3 +69,32 @@ public static class DatosStaff
     public static Task<HttpResponseMessage> CambiarEstadoAsync(this HttpClient c, int id, string estado) =>
         c.PatchAsJsonAsync($"/api/staff/pedidos/{id}/estado", new CambiarEstadoRequest(estado), TestJson.Opciones);
 }
+
+public static class DatosMetricas
+{
+    /// <summary>Inserta un pedido directamente en la BD con fecha (UTC) y estado dados.</summary>
+    public static async Task<int> InsertarPedidoAsync(this ApiFactory f, DateTime creadoUtc, AngieCoffe.Api.Domain.EstadoPedido estado,
+        (string nombre, int cantidad)[] items, int? puntaje = null, string? comentario = null, string? nota = null, int mesa = 1)
+    {
+        using var scope = f.CrearScope();
+        var db = f.Db(scope);
+        var mesaId = (await db.Mesas.SingleAsync(m => m.Numero == mesa)).Id;
+        var pedido = new AngieCoffe.Api.Domain.Pedido
+        {
+            MesaId = mesaId, Estado = estado, Nota = nota, Idioma = "es", TokenSeguimiento = Guid.NewGuid().ToString("N"),
+            CreadoEn = creadoUtc, ActualizadoEn = creadoUtc
+        };
+        foreach (var (nombre, cantidad) in items)
+        {
+            var p = await db.Productos.SingleAsync(x => x.NombreEs == nombre);
+            pedido.Detalles.Add(new AngieCoffe.Api.Domain.PedidoDetalle
+                { ProductoId = p.Id, Cantidad = cantidad, PrecioUnitario = p.Precio, Subtotal = p.Precio * cantidad });
+        }
+        pedido.Total = pedido.Detalles.Sum(d => d.Subtotal);
+        if (puntaje is not null)
+            pedido.Valoracion = new AngieCoffe.Api.Domain.Valoracion { Puntaje = puntaje.Value, Comentario = comentario, CreadoEn = creadoUtc };
+        db.Pedidos.Add(pedido);
+        await db.SaveChangesAsync();
+        return pedido.Id;
+    }
+}
