@@ -1,0 +1,9 @@
+bin/
+obj/
+Tests/
+**/bin/
+**/obj/
+appsettings.Development.json
+dotnet-tools.json
+Dockerfile
+.dockerignore

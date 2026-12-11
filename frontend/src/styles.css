@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  --color-hoja: #1f3a2e;        /* verde hoja: marca, botones principales */
+  --color-hoja-claro: #2d5443;
+  --color-cereza: #b8283a;      /* cereza de café: contador, alertas */
+  --color-leche: #f3f5ef;       /* fondo */
+  --color-papel: #fffefb;       /* comanda */
+  --color-tinta: #1a1d1b;       /* texto */
+  --color-gris: #5d655f;        /* texto secundario (AA sobre leche) */
+  --color-linea: #d7dcd2;
+  --color-dorado: #d9a21b;      /* estrellas */
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-leche text-tinta font-sans antialiased;
+    font-optical-sizing: auto;
+  }
+  :focus-visible { outline: 3px solid var(--color-dorado); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}
+
+@utility precio { font-variant-numeric: tabular-nums; }
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primario { @apply btn bg-hoja text-white hover:bg-hoja-claro; }
+@utility btn-secundario { @apply btn border border-hoja text-hoja hover:bg-hoja/5; }
+@utility btn-peligro { @apply btn border border-cereza text-cereza hover:bg-cereza/5; }
+
+@utility campo {
+  @apply w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-base outline-none focus:border-hoja focus:ring-2 focus:ring-hoja/20;
+}
+
+/* La comanda: ticket de papel con borde inferior dentado. */
+@utility comanda {
+  position: relative;
+  background: var(--color-papel);
+  --diente: 10px;
+  padding-bottom: calc(var(--diente) + 0.75rem);
+  filter: drop-shadow(0 6px 14px rgb(31 58 46 / 0.18));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
+}
+@utility comanda-perforada { border-top: 2px dashed var(--color-linea); }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

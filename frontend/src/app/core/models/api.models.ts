@@ -1,0 +1,94 @@
+// Espejo 1:1 de backend/Contracts (JSON camelCase).
+
+export type EstadoPedido = 'Pendiente' | 'EnPreparacion' | 'Listo' | 'Entregado' | 'Cancelado';
+export type Idioma = 'es' | 'en';
+
+export interface MesaPublica { numero: number; }
+
+export interface ProductoMenu {
+  id: number;
+  nombreEs: string;
+  nombreEn: string;
+  descripcionEs: string | null;
+  descripcionEn: string | null;
+  precio: number;
+  imagenUrl: string | null;
+}
+
+export interface CategoriaMenu {
+  id: number;
+  nombreEs: string;
+  nombreEn: string;
+  productos: ProductoMenu[];
+}
+
+export interface ItemPedidoRequest { productoId: number; cantidad: number; }
+
+export interface CrearPedidoRequest {
+  codigoMesa: string;
+  idioma: Idioma;
+  nota: string | null;
+  items: ItemPedidoRequest[];
+}
+
+export interface PedidoCreado {
+  id: number;
+  mesa: number;
+  estado: EstadoPedido;
+  total: number;
+  tokenSeguimiento: string;
+}
+
+export interface LineaPedido {
+  productoId: number;
+  nombreEs: string;
+  nombreEn: string;
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+}
+
+export interface EstadoPedidoDto {
+  id: number;
+  mesa: number;
+  estado: EstadoPedido;
+  total: number;
+  nota: string | null;
+  creadoEn: string;
+  actualizadoEn: string;
+  items: LineaPedido[];
+  valorado: boolean;
+}
+
+export interface ValoracionRequest { token: string; puntaje: number; comentario: string | null; }
+
+export interface LoginResponse { token: string; expiraEn: string; }
+
+export interface PedidoStaff {
+  id: number;
+  mesa: number;
+  estado: EstadoPedido;
+  total: number;
+  nota: string | null;
+  idioma: Idioma;
+  creadoEn: string;
+  actualizadoEn: string;
+  items: LineaPedido[];
+}
+
+export interface ProductoStaff { id: number; categoria: string; nombreEs: string; precio: number; disponible: boolean; }
+
+export interface MesaStaff { id: number; numero: number; codigo: string; activa: boolean; }
+
+export interface Metricas {
+  totalPedidos: number;
+  ventasTotales: number;
+  ticketPromedio: number;
+  puntajePromedio: number | null;
+  totalValoraciones: number;
+  topProductos: { nombre: string; cantidad: number }[];
+  pedidosPorHora: { hora: number; cantidad: number }[];
+}
+
+/** Cuerpo de error de la API. */
+export interface ErrorApi { codigo: string; mensaje: string; productoId?: number; }
