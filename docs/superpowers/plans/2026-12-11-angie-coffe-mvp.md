@@ -98,7 +98,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 
 ---
 
-### Tarea 1: Base de backend — dominio, DbContext, migración, seed y arnés de pruebas
+### Task 1: Base de backend — dominio, DbContext, migración, seed y arnés de pruebas
 
 **Archivos:** crear `.gitignore`, `docker-compose.yml`, `backend/AngieCoffe.Api.csproj`, `Program.cs`, `appsettings*.json`, `Properties/launchSettings.json`, `.config/dotnet-tools.json`, `Domain/*`, `Data/AppDbContext.cs`, `Data/Seed.cs`, `Data/Migrations/*`, `Tests/AngieCoffe.Api.Tests.csproj`, `Tests/ApiFactory.cs`, `Tests/SeedTests.cs`.
 
@@ -113,7 +113,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 - [ ] **Paso 5:** `dotnet test backend/Tests` → PASS.
 - [ ] **Paso 6:** Commit `feat(api): domain model, migrations and seed`.
 
-### Tarea 2: Endpoints públicos de mesa y menú
+### Task 2: Endpoints públicos de mesa y menú
 
 **Archivos:** `Contracts/PublicoDtos.cs`, `Contracts/ErrorApi.cs`, `Endpoints/MenuEndpoints.cs`, `Tests/MenuTests.cs`.
 **Produce:** `MapGroup("/api")` con `GET /mesas/{codigo}` y `GET /menu`; helper `ErrorApi.ToResult()` → `Results.Json(new { codigo, mensaje, productoId }, status)`.
@@ -121,7 +121,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 - [ ] **Paso 1: Tests que fallan:** `Mesa_valida_devuelve_numero` (200, `numero` = 1); `Mesa_inexistente_404` (`codigo` = `mesa_no_encontrada`); `Mesa_inactiva_404`; `Menu_ordenado_y_solo_disponibles` (categorías por `Orden`, marcar un producto `Disponible=false` → no aparece; categoría sin productos disponibles se omite).
 - [ ] **Paso 2:** Ejecutar → FAIL. **Paso 3:** Implementar. **Paso 4:** PASS. **Paso 5:** Commit `feat(api): public menu and table endpoints`.
 
-### Tarea 3: Crear pedido + rate limiting
+### Task 3: Crear pedido + rate limiting
 
 **Archivos:** `Services/PedidoService.cs`, `Endpoints/PedidoEndpoints.cs`, `Program.cs` (rate limiter + `ForwardedHeaders`), `Tests/CrearPedidoTests.cs`.
 **Produce:** `PedidoService.CrearAsync(CrearPedidoRequest req, CancellationToken ct) : Task<Resultado<PedidoCreadoDto>>`; `POST /api/pedidos` → `201` con `Location: /api/pedidos/{id}/estado`. Política de rate limit `"pedidos"` (ventana fija, partición por `RemoteIpAddress`, rechazo `429`).
@@ -136,7 +136,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
   - `Rate_limit_429`: factory con `RateLimit:PedidosPorMinuto=2` → el tercer POST da `429`.
 - [ ] **Paso 2:** FAIL. **Paso 3:** Implementar (validar → cargar productos en una consulta → construir pedido con `CreadoEn = ActualizadoEn = DateTime.UtcNow`). **Paso 4:** PASS. **Paso 5:** Commit `feat(api): create order with server-side totals and rate limit`.
 
-### Tarea 4: Seguimiento y valoración públicos
+### Task 4: Seguimiento y valoración públicos
 
 **Archivos:** `PedidoService.cs`, `PedidoEndpoints.cs`, `Tests/SeguimientoTests.cs`.
 **Produce:** `ObtenerEstadoAsync(int id, string? token, ct) : Task<Resultado<EstadoPedidoDto>>`; `ValorarAsync(int id, ValoracionRequest req, ct) : Task<Resultado<bool>>`; `GET /api/pedidos/{id}/estado?token=` (200), `POST /api/pedidos/{id}/valoracion` (`204`).
@@ -144,7 +144,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 - [ ] **Paso 1: Tests que fallan:** `Estado_con_token_correcto` (200, ítems con nombres ES/EN, `valorado=false`); `Estado_token_ajeno_404` (token de otro pedido), `Estado_sin_token_404`; `Valorar_pedido_listo_204` y luego `valorado=true`; `Valorar_dos_veces_409` (`ya_valorado`); `Valorar_pendiente_409` (`pedido_no_valorable`); `Puntaje_6_400` / `Puntaje_0_400` (`puntaje_invalido`); `Comentario_501_400`; `Valorar_token_incorrecto_404`.
 - [ ] **Paso 2–4:** FAIL → implementar → PASS. **Paso 5:** Commit `feat(api): order tracking and rating`.
 
-### Tarea 5: Auth y panel del personal (pedidos, estados, productos, mesas)
+### Task 5: Auth y panel del personal (pedidos, estados, productos, mesas)
 
 **Archivos:** `Services/TokenService.cs`, `Services/TransicionesPedido.cs`, `Endpoints/AuthEndpoints.cs`, `Endpoints/StaffEndpoints.cs`, `Contracts/StaffDtos.cs`, `Program.cs` (JWT, comando `hash-password`), `appsettings.Development.json`, `Tests/TransicionesTests.cs`, `Tests/StaffTests.cs`.
 **Produce:** `TransicionesPedido.EsValida(EstadoPedido desde, EstadoPedido hacia) : bool`; `PedidoService.CambiarEstadoAsync(int id, string estado, ct) : Task<Resultado<PedidoStaffDto>>`; `ListarActivosAsync(ct) : Task<List<PedidoStaffDto>>`; `TokenService.Emitir() : LoginResponse`; `ApiFactory.CrearClienteStaffAsync()` (hace login y pone el Bearer).
@@ -159,7 +159,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 - [ ] **Paso 2–4:** FAIL → implementar (JWT HS256 con `Jwt:Key`/`Jwt:Issuer`, audiencia = issuer; credenciales comparadas con `PasswordHasher<object>.VerifyHashedPassword`; `DbUpdateConcurrencyException` → 409; rate limit `"login"` 10/min) → PASS.
 - [ ] **Paso 5:** `dotnet run -- hash-password angie123` imprime un hash y termina sin levantar el servidor. Commit `feat(api): staff auth and order management`.
 
-### Tarea 6: Métricas y exportación CSV
+### Task 6: Métricas y exportación CSV
 
 **Archivos:** `Services/Hora.cs`, `Services/MetricasService.cs`, `Services/CsvExporter.cs`, `StaffEndpoints.cs`, `Tests/MetricasTests.cs`, `Tests/CsvTests.cs`.
 **Produce:** `Hora.RangoUtc(DateOnly? desde, DateOnly? hasta) : (DateTime inicioUtc, DateTime finUtc)` (por defecto hoy local; `hasta` inclusivo); `MetricasService.CalcularAsync(DateOnly? desde, DateOnly? hasta, ct) : Task<MetricasDto>`; `CsvExporter.Escribir(IEnumerable<FilaCsv>) : string`; `GET /api/staff/metricas`, `GET /api/staff/export/pedidos.csv?desde=&hasta=` (`text/csv; charset=utf-8`, `Content-Disposition: attachment; filename=pedidos-<desde>-<hasta>.csv`).
@@ -172,7 +172,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
   - `Csv_inyeccion`: comentario `=HYPERLINK("x")` → celda `"'=HYPERLINK(""x"")"`.
 - [ ] **Paso 2–4:** FAIL → implementar (agregación en memoria tras filtrar por rango en SQL) → PASS. **Paso 5:** Commit `feat(api): metrics and CSV export`.
 
-### Tarea 7: Docker del backend y scaffold del frontend
+### Task 7: Docker del backend y scaffold del frontend
 
 **Archivos:** `backend/Dockerfile` (exacto al de DEPLOY.md), `backend/.dockerignore` (`bin obj Tests`), `frontend/*` (generado), `frontend/vercel.json`, `src/environments/*`, `src/styles.css`, `src/app/app.config.ts`, `src/app/app.routes.ts`, `core/i18n/{translation.service.ts,es.json,en.json}`, `core/models/*.ts`, `core/api/{menu,pedidos,staff}.service.ts`, `core/auth/{auth.service.ts,auth.guard.ts,auth.interceptor.ts}`, `core/cart/cart.store.ts`, specs de los tres últimos.
 **Produce (front):**
@@ -186,7 +186,7 @@ Los modelos TS en `frontend/src/app/core/models/` son espejo 1:1 (camelCase, `es
 - [ ] **Paso 3: Tests que fallan:** `cart.store.spec.ts` (add suma 1; `setCantidad(id,0)` elimina; tope 20; `total` = Σ precio×cantidad; persistencia: nueva instancia con el mismo código recupera ítems; otra mesa empieza vacía); `translation.service.spec.ts` (`t` devuelve texto por idioma; clave inexistente devuelve la clave; `setLang` persiste); `auth.service.spec.ts` (token expirado → `isLoggedIn()` false).
 - [ ] **Paso 4:** Implementar → `npx ng test --watch=false` PASS. **Paso 5:** Commit `feat(web): scaffold, core services and api dockerfile`.
 
-### Tarea 8: Zona cliente (carta, carrito, seguimiento)
+### Task 8: Zona cliente (carta, carrito, seguimiento)
 
 Usar el skill `frontend-design:frontend-design` antes de escribir la UI. Mobile-first, identidad cálida de cafetería, botones táctiles ≥ 44 px.
 
@@ -198,7 +198,7 @@ Usar el skill `frontend-design:frontend-design` antes de escribir la UI. Mobile-
 - [ ] **Paso 1: Tests que fallan:** `carrito.component.spec.ts`: con `422 {productoId: 3}` el ítem 3 queda marcado agotado y los demás siguen en el carrito; `seguimiento.component.spec.ts`: con estado `Listo` y `valorado=false` se muestra el formulario de estrellas; con `Pendiente` no.
 - [ ] **Paso 2–4:** FAIL → implementar → PASS; `npm run build` OK. **Paso 5:** Commit `feat(web): customer ordering flow`.
 
-### Tarea 9: Zona personal (login, pedidos, métricas, QR)
+### Task 9: Zona personal (login, pedidos, métricas, QR)
 
 **Archivos:** `staff/layout/staff-layout.component.ts` (nav + salir), `staff/login/…`, `staff/pedidos/…`, `staff/metricas/…`, `staff/qr/…`, spec de pedidos.
 
@@ -208,7 +208,7 @@ Usar el skill `frontend-design:frontend-design` antes de escribir la UI. Mobile-
 - [ ] **Paso 1: Test que falla:** `pedidos.component.spec.ts`: un pedido `Pendiente` muestra "Preparar" y "Cancelar" y no "Entregado"; uno `Listo` muestra solo "Entregado".
 - [ ] **Paso 2–4:** FAIL → implementar → PASS; `npm run build` OK. **Paso 5:** Commit `feat(web): staff panel`.
 
-### Tarea 10: Verificación de punta a punta y documentación
+### Task 10: Verificación de punta a punta y documentación
 
 - [ ] **Paso 1:** Con `docker compose up -d`, `dotnet run` (backend) y `npx ng serve --host 0.0.0.0` (frontend): recorrer con `curl` el flujo completo — login → mesas → crear pedido → estado → pasar por los 4 estados → valorar → métricas → CSV — y abrir las páginas en el navegador si hay uno disponible. Esperado: cada paso con el código HTTP de la spec.
 - [ ] **Paso 2:** `dotnet test backend/Tests` y `npx ng test --watch=false` → todo PASS.
