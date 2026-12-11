@@ -1,0 +1,69 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { PedidosComponent } from './pedidos.component';
+import { EstadoPedido, PedidoStaff } from '../../core/models/api.models';
+import { environment } from '../../../environments/environment';
+
+function pedido(id: number, estado: EstadoPedido): PedidoStaff {
+  return {
+    id, mesa: id, estado, total: 9, nota: id === 1 ? 'sin azúcar' : null, idioma: 'es',
+    creadoEn: new Date().toISOString(), actualizadoEn: new Date().toISOString(),
+    items: [{ productoId: 3, nombreEs: 'Capuccino', nombreEn: 'Cappuccino', cantidad: 1, precioUnitario: 9, subtotal: 9 }]
+  };
+}
+
+describe('PedidosComponent', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [PedidosComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  async function montar(pedidos: PedidoStaff[]) {
+    const fixture = TestBed.createComponent(PedidosComponent);
+    fixture.detectChanges();
+    http.expectOne(r => r.url === `${environment.apiUrl}/staff/pedidos`).flush(pedidos);
+    http.expectOne(`${environment.apiUrl}/staff/productos`).flush([]);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function botones(el: HTMLElement, id: number): string[] {
+    const card = el.querySelector(`[data-pedido="${id}"]`)!;
+    return Array.from(card.querySelectorAll('button')).map(b => b.textContent!.trim());
+  }
+
+  it('Pendiente muestra Preparar y Cancelar, no Entregado', async () => {
+    const el = await montar([pedido(1, 'Pendiente')]);
+    const b = botones(el, 1);
+    expect(b).toContain('Preparar');
+    expect(b).toContain('Cancelar');
+    expect(b).not.toContain('Entregado');
+    expect(el.textContent).toContain('sin azúcar');
+  });
+
+  it('Listo muestra solo Entregado', async () => {
+    const el = await montar([pedido(2, 'Listo')]);
+    expect(botones(el, 2)).toEqual(['Entregado']);
+  });
+
+  it('EnPreparacion muestra Listo y Cancelar', async () => {
+    const el = await montar([pedido(3, 'EnPreparacion')]);
+    expect(botones(el, 3)).toEqual(['Listo', 'Cancelar']);
+  });
+
+  it('al pulsar Preparar envía el nuevo estado', async () => {
+    const el = await montar([pedido(1, 'Pendiente')]);
+    const preparar = Array.from(el.querySelectorAll('[data-pedido="1"] button')).find(b => b.textContent!.trim() === 'Preparar') as HTMLButtonElement;
+    preparar.click();
+    const req = http.expectOne(`${environment.apiUrl}/staff/pedidos/1/estado`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ estado: 'EnPreparacion' });
+  });
+});

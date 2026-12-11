@@ -12,6 +12,7 @@
   --color-gris: #5d655f;        /* texto secundario (AA sobre leche) */
   --color-linea: #d7dcd2;
   --color-dorado: #d9a21b;      /* estrellas */
+  --color-dato: #2f8a5a;        /* barras de gráficos (validado: banda de luminosidad, croma y contraste) */
 }
 
 @layer base {

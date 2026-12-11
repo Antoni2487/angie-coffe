@@ -1,0 +1,195 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { StaffService } from '../../core/api/staff.service';
+import { Metricas } from '../../core/models/api.models';
+import { SolesPipe } from '../../shared/soles.pipe';
+
+/** Fecha local en formato AAAA-MM-DD. */
+function hoyLocal(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+@Component({
+  selector: 'app-metricas',
+  imports: [SolesPipe, DecimalPipe],
+  template: `
+    <main class="mx-auto max-w-6xl px-5 py-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h1 class="text-3xl font-extrabold tracking-tight">Métricas</h1>
+        <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); cargar()">
+          <label class="text-sm font-semibold">Desde
+            <input type="date" class="campo mt-1 block w-auto" [value]="desde()" (change)="desde.set($any($event.target).value)" required />
+          </label>
+          <label class="text-sm font-semibold">Hasta
+            <input type="date" class="campo mt-1 block w-auto" [value]="hasta()" (change)="hasta.set($any($event.target).value)" required />
+          </label>
+          <button type="submit" class="btn-primario">Ver</button>
+          <button type="button" class="btn-secundario" (click)="exportar()" [disabled]="exportando()">
+            {{ exportando() ? 'Exportando…' : 'Exportar CSV' }}
+          </button>
+        </form>
+      </div>
+
+      @if (error(); as e) {
+        <p class="mt-6 rounded-xl border border-cereza/30 bg-cereza/8 px-4 py-3 font-semibold text-cereza" role="alert">{{ e }}</p>
+      }
+
+      @if (m(); as m) {
+        <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-linea ring-1 ring-linea md:grid-cols-4">
+          <div class="bg-white p-5">
+            <dt class="text-sm font-semibold text-gris">Pedidos</dt>
+            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.totalPedidos }}</dd>
+          </div>
+          <div class="bg-white p-5">
+            <dt class="text-sm font-semibold text-gris">Ventas</dt>
+            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.ventasTotales | soles }}</dd>
+          </div>
+          <div class="bg-white p-5">
+            <dt class="text-sm font-semibold text-gris">Ticket promedio</dt>
+            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.ticketPromedio | soles }}</dd>
+          </div>
+          <div class="bg-white p-5">
+            <dt class="text-sm font-semibold text-gris">Satisfacción</dt>
+            <dd class="mt-1">
+              @if (m.puntajePromedio !== null) {
+                <span class="precio text-4xl font-extrabold">{{ m.puntajePromedio | number: '1.1-1' }}</span>
+                <span class="text-gris"> de 5</span>
+                <span class="block text-sm text-gris">{{ m.totalValoraciones }} {{ m.totalValoraciones === 1 ? 'valoración' : 'valoraciones' }}</span>
+              } @else {
+                <span class="text-lg text-gris">Sin valoraciones</span>
+              }
+            </dd>
+          </div>
+        </dl>
+
+        @if (m.totalPedidos === 0) {
+          <p class="mt-10 text-lg text-gris">No hay pedidos en estas fechas. Prueba con otro rango.</p>
+        } @else {
+          <div class="mt-8 grid gap-8 lg:grid-cols-2">
+            <section class="rounded-2xl bg-white p-5 ring-1 ring-linea" aria-labelledby="t-top">
+              <h2 id="t-top" class="text-lg font-extrabold">Productos más pedidos</h2>
+              <p class="mb-4 text-sm text-gris">Unidades vendidas</p>
+              <ul class="space-y-3">
+                @for (t of m.topProductos; track t.nombre) {
+                  <li [title]="t.nombre + ': ' + t.cantidad + ' unidades'">
+                    <div class="mb-1 flex justify-between gap-3 text-sm">
+                      <span class="font-semibold">{{ t.nombre }}</span>
+                      <span class="precio font-semibold">{{ t.cantidad }}</span>
+                    </div>
+                    <div class="h-3 rounded-r bg-leche">
+                      <div class="h-3 rounded-r-[4px] bg-dato" [style.width.%]="(t.cantidad / maxTop()) * 100"></div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            <section class="rounded-2xl bg-white p-5 ring-1 ring-linea" aria-labelledby="t-hora">
+              <h2 id="t-hora" class="text-lg font-extrabold">Pedidos por hora</h2>
+              <p class="mb-4 text-sm text-gris">
+                @if (horaActiva(); as h) {
+                  <span class="font-semibold text-tinta">{{ h.hora }}:00 – {{ h.hora + 1 }}:00</span>: {{ h.cantidad }} {{ h.cantidad === 1 ? 'pedido' : 'pedidos' }}
+                } @else {
+                  Pasa el cursor o toca una barra para ver el detalle
+                }
+              </p>
+              <div class="relative">
+                <div class="flex h-44 items-end gap-[2px] border-b border-linea" role="img"
+                  [attr.aria-label]="'Pedidos por hora, máximo ' + maxHora() + ' en una hora'">
+                  @for (h of horas(); track h.hora) {
+                    <button type="button" class="group flex h-full flex-1 items-end focus-visible:outline-offset-0"
+                      [attr.aria-label]="h.hora + ':00, ' + h.cantidad + ' pedidos'"
+                      (mouseenter)="horaActiva.set(h)" (focus)="horaActiva.set(h)" (click)="horaActiva.set(h)"
+                      (mouseleave)="horaActiva.set(null)" (blur)="horaActiva.set(null)">
+                      <span class="block w-full rounded-t-[4px] bg-dato transition-opacity"
+                        [class.opacity-60]="horaActiva() && horaActiva()!.hora !== h.hora"
+                        [style.height.%]="(h.cantidad / maxHora()) * 100"></span>
+                    </button>
+                  }
+                </div>
+                <div class="mt-1 flex gap-[2px] text-[0.6875rem] text-gris" aria-hidden="true">
+                  @for (h of horas(); track h.hora) {
+                    <span class="precio flex-1 text-center">{{ h.hora % 3 === 0 ? h.hora : '' }}</span>
+                  }
+                </div>
+              </div>
+              <details class="mt-4 text-sm">
+                <summary class="cursor-pointer font-semibold text-hoja">Ver como tabla</summary>
+                <table class="mt-2 w-full">
+                  <thead><tr class="text-left text-gris"><th class="py-1 font-semibold">Hora</th><th class="py-1 text-right font-semibold">Pedidos</th></tr></thead>
+                  <tbody>
+                    @for (h of m.pedidosPorHora; track h.hora) {
+                      <tr class="border-t border-linea"><td class="py-1">{{ h.hora }}:00</td><td class="precio py-1 text-right">{{ h.cantidad }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </details>
+            </section>
+          </div>
+        }
+      } @else if (!error()) {
+        <p class="mt-10 text-gris">Cargando…</p>
+      }
+    </main>
+  `
+})
+export class MetricasComponent implements OnInit {
+  private readonly staff = inject(StaffService);
+
+  protected readonly desde = signal(hoyLocal());
+  protected readonly hasta = signal(hoyLocal());
+  protected readonly m = signal<Metricas | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly exportando = signal(false);
+  protected readonly horaActiva = signal<{ hora: number; cantidad: number } | null>(null);
+
+  protected readonly maxTop = computed(() => Math.max(1, ...(this.m()?.topProductos.map(t => t.cantidad) ?? [])));
+
+  /** Horas de 7 a 22 (o más si hubo pedidos fuera), con ceros donde no hubo pedidos. */
+  protected readonly horas = computed(() => {
+    const datos = this.m()?.pedidosPorHora ?? [];
+    const desde = Math.min(7, ...datos.map(d => d.hora));
+    const hasta = Math.max(22, ...datos.map(d => d.hora));
+    return Array.from({ length: hasta - desde + 1 }, (_, i) => {
+      const hora = desde + i;
+      return { hora, cantidad: datos.find(d => d.hora === hora)?.cantidad ?? 0 };
+    });
+  });
+  protected readonly maxHora = computed(() => Math.max(1, ...this.horas().map(h => h.cantidad)));
+
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    if (this.desde() > this.hasta()) {
+      this.error.set('La fecha "Desde" debe ser anterior o igual a "Hasta".');
+      return;
+    }
+    this.error.set(null);
+    this.staff.metricas(this.desde(), this.hasta()).subscribe({
+      next: m => this.m.set(m),
+      error: () => this.error.set('No se pudieron cargar las métricas. Revisa la conexión e inténtalo otra vez.')
+    });
+  }
+
+  exportar(): void {
+    this.exportando.set(true);
+    this.staff.exportarCsv(this.desde(), this.hasta()).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pedidos-${this.desde()}-${this.hasta()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.exportando.set(false);
+      },
+      error: () => {
+        this.exportando.set(false);
+        this.error.set('No se pudo exportar el CSV. Inténtalo otra vez.');
+      }
+    });
+  }
+}
