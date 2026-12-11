@@ -184,4 +184,20 @@ public class CrearPedidoTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Created, (await cliente.PostPedidoAsync(req)).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await cliente.PostPedidoAsync(req)).StatusCode);
     }
+
+    [Fact]
+    public async Task Limite_por_defecto_permite_hora_punta_con_wifi_compartido()
+    {
+        // Todas las mesas salen por la misma IP pública del Wi-Fi: 12 pedidos en un minuto deben pasar.
+        await using var porDefecto = await ApiFactory.CrearAsync(new() { ["RateLimit:PedidosPorMinuto"] = ApiFactory.UsarDefault });
+        var cliente = porDefecto.CrearCliente();
+        var producto = await porDefecto.ProductoIdAsync("Espresso");
+
+        for (var mesa = 1; mesa <= 6; mesa++)
+        for (var vez = 0; vez < 2; vez++)
+        {
+            var req = new CrearPedidoRequest(await porDefecto.CodigoMesaAsync(mesa), "es", null, [new ItemPedidoRequest(producto, 1)]);
+            Assert.Equal(HttpStatusCode.Created, (await cliente.PostPedidoAsync(req)).StatusCode);
+        }
+    }
 }

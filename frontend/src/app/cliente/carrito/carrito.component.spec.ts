@@ -69,4 +69,16 @@ describe('CarritoComponent', () => {
 
     expect(el.textContent).toContain('Espera un minuto');
   });
+
+  it('al crear el pedido recuerda id y token para volver al seguimiento', async () => {
+    const { fixture, el } = await montar();
+    (el.querySelector('[data-testid="enviar"]') as HTMLButtonElement).click();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/pedidos`)
+      .flush({ id: 128, mesa: 4, estado: 'Pendiente', total: 16.5, tokenSeguimiento: 'tok128' }, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+
+    expect(JSON.parse(sessionStorage.getItem('ac.ultimo.k7f2q9')!)).toEqual({ id: 128, token: 'tok128' });
+  });
 });

@@ -53,7 +53,7 @@ backend/
 **Decisiones**
 - Endpoints agrupados con `MapGroup("/api")` y `MapGroup("/api/staff").RequireAuthorization()`.
 - Lógica de negocio en `Services`, no en los endpoints.
-- **Rate limiting** en `POST /api/pedidos` (p. ej. 5 pedidos/min por IP) para evitar spam desde el QR.
+- **Rate limiting** en `POST /api/pedidos`: 30 pedidos/min por IP (configurable con `RateLimit__PedidosPorMinuto`). Todas las mesas comparten la IP pública del Wi-Fi del local, por eso el límite no es por celular.
 - **CORS** restringido al dominio del frontend.
 - Usuario de personal único configurado por variables de entorno (hash de contraseña). Multiusuario queda en roadmap.
 

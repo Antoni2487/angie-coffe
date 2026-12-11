@@ -41,7 +41,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.AddPolicy(PedidoEndpoints.PoliticaPedidos, ctx => PorIp(ctx, config.GetValue("RateLimit:PedidosPorMinuto", 5)));
+    o.AddPolicy(PedidoEndpoints.PoliticaPedidos, ctx => PorIp(ctx, config.GetValue("RateLimit:PedidosPorMinuto", 30)));
     o.AddPolicy(AuthEndpoints.PoliticaLogin, ctx => PorIp(ctx, config.GetValue("RateLimit:LoginPorMinuto", 10)));
 });
 

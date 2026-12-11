@@ -8,6 +8,7 @@ import { ErrorApi } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
 import { ClienteHeaderComponent } from '../cliente-header.component';
 import { usarMesa } from '../mesa';
+import { guardarUltimoPedido } from '../ultimo-pedido';
 
 @Component({
   selector: 'app-carrito',
@@ -121,6 +122,7 @@ export class CarritoComponent implements OnInit {
     }).subscribe({
       next: p => {
         this.cart.clear();
+        guardarUltimoPedido(this.codigo(), { id: p.id, token: p.tokenSeguimiento });
         void this.router.navigate(['/m', this.codigo(), 'pedido', p.id], { queryParams: { t: p.tokenSeguimiento } });
       },
       error: (e: HttpErrorResponse) => {

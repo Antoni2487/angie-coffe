@@ -8,6 +8,7 @@ import { SolesPipe } from '../../shared/soles.pipe';
 import { ClienteHeaderComponent } from '../cliente-header.component';
 import { QrInvalidoComponent } from '../qr-invalido.component';
 import { usarMesa } from '../mesa';
+import { UltimoPedido, leerUltimoPedido } from '../ultimo-pedido';
 
 @Component({
   selector: 'app-carta',
@@ -34,6 +35,13 @@ import { usarMesa } from '../mesa';
       }
 
       <main class="mx-auto max-w-2xl px-5 pt-4 pb-32">
+        @if (ultimo(); as u) {
+          <a data-testid="ultimo-pedido" [routerLink]="['/m', codigo(), 'pedido', u.id]" [queryParams]="{ t: u.token }"
+            class="mt-2 flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 font-semibold text-hoja ring-1 ring-hoja/20">
+            <span>{{ i18n.t('carta.verEstado', { id: u.id }) }}</span>
+            <span aria-hidden="true">›</span>
+          </a>
+        }
         @if (cargando()) {
           <p class="py-10 text-gris" aria-live="polite">{{ i18n.t('carta.cargando') }}</p>
         } @else if (error()) {
@@ -103,8 +111,10 @@ export class CartaComponent implements OnInit {
   protected readonly categorias = signal<CategoriaMenu[]>([]);
   protected readonly cargando = signal(true);
   protected readonly error = signal(false);
+  protected readonly ultimo = signal<UltimoPedido | null>(null);
 
   ngOnInit(): void {
+    this.ultimo.set(leerUltimoPedido(this.codigo()));
     this.cart.init(this.codigo());
     this.mesa.cargar(this.codigo());
     this.cargar();

@@ -46,5 +46,6 @@
   "valoracion.comentario": "Comentario (opcional)",
   "valoracion.enviar": "Enviar valoración",
   "valoracion.gracias": "Gracias por tu valoración.",
-  "valoracion.error": "No se pudo enviar la valoración. Inténtalo otra vez."
+  "valoracion.error": "No se pudo enviar la valoración. Inténtalo otra vez.",
+  "carta.verEstado": "Ver el estado de tu pedido #{id}"
 }

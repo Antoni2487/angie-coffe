@@ -152,6 +152,8 @@ export class PedidosComponent implements OnInit {
   protected readonly ocupado = signal<number | null>(null);
   private readonly ahora = signal(Date.now());
   private vistos: Set<number> | null = null;
+  /** Se incrementa con cada cambio de estado; una lista pedida antes de un cambio llega desactualizada. */
+  private cambios = 0;
 
   protected readonly grupos = computed(() => {
     const mapa = new Map<string, ProductoStaff[]>();
@@ -174,8 +176,10 @@ export class PedidosComponent implements OnInit {
   }
 
   private cargar(): void {
+    const cambiosAlPedir = this.cambios;
     this.staff.pedidosActivos().subscribe({
       next: lista => {
+        if (cambiosAlPedir !== this.cambios) return; // salió antes de un cambio: la siguiente consulta trae lo correcto
         this.sinConexion.set(false);
         this.cargado.set(true);
         this.avisarNuevos(lista);
@@ -200,6 +204,7 @@ export class PedidosComponent implements OnInit {
     if (a.estado === 'Cancelado' && !confirm(`¿Cancelar el pedido #${p.id} de la mesa ${p.mesa}?`)) return;
     this.ocupado.set(p.id);
     this.aviso.set(null);
+    this.cambios++;
     this.staff.cambiarEstado(p.id, a.estado).subscribe({
       next: actualizado => {
         this.ocupado.set(null);

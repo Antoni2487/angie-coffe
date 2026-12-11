@@ -17,6 +17,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string StaffUsuario = "staff-test";
     public const string StaffPassword = "clave-de-prueba";
+    /// <summary>Valor de override que significa "no tocar: usar appsettings.json".</summary>
+    public const string UsarDefault = "<default>";
 
     private static readonly SemaphoreSlim Lock = new(1, 1);
     private static PostgreSqlContainer? _container;
@@ -80,7 +82,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["RateLimit:LoginPorMinuto"] = "1000",
             ["Cors:Origen"] = "http://localhost:4200",
         };
-        foreach (var (k, v) in _overrides) settings[k] = v;
+        foreach (var (k, v) in _overrides)
+        {
+            if (v == UsarDefault) settings.Remove(k); // deja el valor de appsettings.json
+            else settings[k] = v;
+        }
         foreach (var (k, v) in settings) builder.UseSetting(k, v);
     }
 

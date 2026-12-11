@@ -25,8 +25,11 @@ describe('PedidosComponent', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
+  let fixtureActual: ReturnType<typeof TestBed.createComponent<PedidosComponent>>;
+
   async function montar(pedidos: PedidoStaff[]) {
     const fixture = TestBed.createComponent(PedidosComponent);
+    fixtureActual = fixture;
     fixture.detectChanges();
     http.expectOne(r => r.url === `${environment.apiUrl}/staff/pedidos`).flush(pedidos);
     http.expectOne(`${environment.apiUrl}/staff/productos`).flush([]);
@@ -65,5 +68,20 @@ describe('PedidosComponent', () => {
     const req = http.expectOne(`${environment.apiUrl}/staff/pedidos/1/estado`);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ estado: 'EnPreparacion' });
+  });
+
+  it('una consulta del polling que salió antes del cambio no lo deshace', async () => {
+    const el = await montar([pedido(1, 'Pendiente')]);
+
+    // El polling pide la lista justo antes de que el personal pulse "Preparar".
+    (fixtureActual.componentInstance as unknown as { cargar(): void }).cargar();
+    const pollViejo = http.expectOne(r => r.url === `${environment.apiUrl}/staff/pedidos`);
+    (Array.from(el.querySelectorAll('[data-pedido="1"] button')).find(b => b.textContent!.trim() === 'Preparar') as HTMLButtonElement).click();
+    http.expectOne(`${environment.apiUrl}/staff/pedidos/1/estado`).flush(pedido(1, 'EnPreparacion'));
+    // La respuesta del polling llega después, con el estado viejo.
+    pollViejo.flush([pedido(1, 'Pendiente')]);
+    await fixtureActual.whenStable();
+
+    expect(botones(el, 1)).toEqual(['Listo', 'Cancelar']);
   });
 });
