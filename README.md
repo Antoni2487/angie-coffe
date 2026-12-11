@@ -28,7 +28,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | Angular (standalone components, signals, lazy routes) + Tailwind CSS |
+| Frontend | Angular 21 (standalone components, signals, lazy routes) + Tailwind CSS 4 |
 | Backend | ASP.NET Core (.NET 10 LTS) Minimal API |
 | ORM | Entity Framework Core + Npgsql |
 | Base de datos | PostgreSQL |
@@ -52,26 +52,43 @@ angie-coffe-qr/
 
 ## Inicio rápido (local)
 
-**Requisitos:** Node 20+, Angular CLI, .NET 10 SDK, Docker.
+**Requisitos:** Node 20.19+ / 22.12+, .NET 10 SDK, Docker Desktop.
 
 ```bash
-# 1. Base de datos
+# 1. Base de datos (PostgreSQL en el puerto 5433 para no chocar con un Postgres instalado)
 docker compose up -d
 
 # 2. Backend  →  http://localhost:5080
 cd backend
-dotnet ef database update
-dotnet run
+dotnet tool restore
+dotnet run            # aplica las migraciones y carga el seed al iniciar
 
 # 3. Frontend →  http://localhost:4200
 cd frontend
-npm install
-ng serve
+npm ci                # usa el lockfile (npm 10.9 tiene un bug con "npm install" desde cero)
+npx ng serve --host 0.0.0.0
 ```
 
-Datos de prueba (seed): 6 mesas, 4 categorías, ~16 productos y un usuario de personal definido en `appsettings.Development.json`.
+Datos de prueba (seed): 6 mesas, 4 categorías, 16 productos. Usuario del panel en desarrollo: **`angie` / `angie123`** (el hash está en `backend/appsettings.Development.json`).
 
-Para probar como cliente: entra a `/staff/qr`, copia el link de una mesa y ábrelo en el celular (misma red) o en otra pestaña.
+**Probar como cliente desde el celular:** conecta el celular a la misma red Wi-Fi que la PC, abre el panel usando la IP de la PC (por ejemplo `http://192.168.1.20:4200/staff/qr`, no `localhost`) y escanea un QR. El link del QR usa la misma dirección con la que abriste el panel. Si Windows pregunta, permite que Node y .NET reciban conexiones en la red privada.
+
+**Generar el hash de otra contraseña** (para `Staff__PasswordHash`):
+
+```bash
+cd backend
+dotnet run -- hash-password "mi-clave-segura"
+```
+
+## Pruebas
+
+```bash
+# Backend: 91 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
+dotnet test backend/Tests
+
+# Frontend: pruebas unitarias con Vitest
+cd frontend && npx ng test --watch=false
+```
 
 ## Documentación
 

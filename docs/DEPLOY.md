@@ -17,8 +17,8 @@
 | `Jwt__Issuer` | `angie-coffe-api` | |
 | `Jwt__ExpiraMinutos` | `480` | Duración de la sesión del personal |
 | `Staff__Usuario` | `angie` | Usuario del panel |
-| `Staff__PasswordHash` | (hash generado) | Nunca la contraseña en texto plano |
-| `Cors__Origen` | `https://angie-coffe.vercel.app` | Dominio del front |
+| `Staff__PasswordHash` | (hash generado con `dotnet run -- hash-password "<clave>"`) | Nunca la contraseña en texto plano |
+| `Cors__Origen` | `https://angie-coffe.vercel.app` | Dominio del front (varios: separados por coma) |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | |
 
 ### Frontend (Vercel)
@@ -36,19 +36,19 @@ export const environment = {
 ## Pasos
 
 1. **Neon:** crear proyecto y copiar la cadena de conexión.
-2. **Migraciones:** desde local, con la cadena de Neon:
+2. **Migraciones:** la API aplica las migraciones pendientes y el seed al iniciar (`Db__MigrarAlIniciar=true` por defecto). Para hacerlo a mano desde local:
    ```bash
    cd backend
+   dotnet tool restore
    dotnet ef database update --connection "<cadena-neon>"
    ```
-   El seed corre al iniciar la API solo si las tablas están vacías.
+   El seed solo inserta datos si las tablas están vacías.
 3. **Render:** New Web Service → repo → Root Directory `backend` → Runtime Docker → cargar variables.
 4. **Vercel:** importar repo → Root Directory `frontend` → Framework Angular → Output `dist/frontend/browser`.
-   Agregar `vercel.json` para que las rutas de la SPA no den 404:
-   ```json
-   { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-   ```
+   El repo ya incluye `frontend/vercel.json` para que las rutas de la SPA no den 404. Antes de desplegar, revisa `apiUrl` y `publicUrl` en `frontend/src/environments/environment.prod.ts`.
 5. **QR:** entrar a `/staff/qr` en producción e imprimir. Si cambia el dominio, se regeneran.
+
+**Health check en Render:** usa la ruta `/` (responde `{"servicio":"Angie Coffe API","estado":"ok"}`).
 
 ## Ojo: arranque en frío de Render
 
@@ -60,7 +60,7 @@ El plan gratis "duerme" la API tras ~15 min sin uso y tarda un buen rato en desp
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish -c Release -o /app
+RUN dotnet publish AngieCoffe.Api.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
