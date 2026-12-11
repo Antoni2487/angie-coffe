@@ -34,3 +34,18 @@ public static class Datos
         return await r.LeerAsync<PedidoCreadoDto>();
     }
 }
+
+public static class DatosPedido
+{
+    public static async Task FijarEstadoAsync(this ApiFactory f, int pedidoId, AngieCoffe.Api.Domain.EstadoPedido estado)
+    {
+        using var scope = f.CrearScope();
+        var db = f.Db(scope);
+        var p = await db.Pedidos.SingleAsync(x => x.Id == pedidoId);
+        p.Estado = estado;
+        await db.SaveChangesAsync();
+    }
+
+    public static Task<HttpResponseMessage> ValorarAsync(this HttpClient c, int id, ValoracionRequest req) =>
+        c.PostAsJsonAsync($"/api/pedidos/{id}/valoracion", req, TestJson.Opciones);
+}

@@ -17,6 +17,18 @@ public static class PedidoEndpoints
                 : r.Error!.ToResult();
         }).RequireRateLimiting(PoliticaPedidos);
 
+        api.MapGet("/pedidos/{id:int}/estado", async (int id, string? token, PedidoService servicio, CancellationToken ct) =>
+        {
+            var r = await servicio.ObtenerEstadoAsync(id, token, ct);
+            return r.Ok ? Results.Ok(r.Valor) : r.Error!.ToResult();
+        });
+
+        api.MapPost("/pedidos/{id:int}/valoracion", async (int id, ValoracionRequest req, PedidoService servicio, CancellationToken ct) =>
+        {
+            var r = await servicio.ValorarAsync(id, req, ct);
+            return r.Ok ? Results.NoContent() : r.Error!.ToResult();
+        });
+
         return api;
     }
 }

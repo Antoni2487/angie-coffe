@@ -73,6 +73,75 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
             new PedidoCreadoDto(pedido.Id, mesa.Numero, pedido.Estado, pedido.Total, pedido.TokenSeguimiento));
     }
 
+    public const int ComentarioMaximo = 500;
+
+    public async Task<Resultado<EstadoPedidoDto>> ObtenerEstadoAsync(int id, string? token, CancellationToken ct)
+    {
+        var pedido = await CargarConTokenAsync(id, token, ct);
+        if (pedido is null) return PedidoNoEncontrado();
+
+        var dto = await db.Pedidos.AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new EstadoPedidoDto(
+                p.Id, p.Mesa!.Numero, p.Estado, p.Total, p.Nota, p.CreadoEn, p.ActualizadoEn,
+                p.Detalles.OrderBy(d => d.Id).Select(d => new LineaPedidoDto(
+                    d.ProductoId, d.Producto!.NombreEs, d.Producto.NombreEn, d.Cantidad, d.PrecioUnitario, d.Subtotal)).ToList(),
+                p.Valoracion != null))
+            .SingleAsync(ct);
+        return Resultado<EstadoPedidoDto>.Exito(dto);
+    }
+
+    public async Task<Resultado<bool>> ValorarAsync(int id, ValoracionRequest req, CancellationToken ct)
+    {
+        var pedido = await CargarConTokenAsync(id, req.Token, ct);
+        if (pedido is null) return PedidoNoEncontrado();
+
+        if (req.Puntaje is < 1 or > 5)
+            return ErrorApi.Invalido("puntaje_invalido", "El puntaje debe estar entre 1 y 5.");
+        var comentario = string.IsNullOrWhiteSpace(req.Comentario) ? null : req.Comentario.Trim();
+        if (comentario is { Length: > ComentarioMaximo })
+            return ErrorApi.Invalido("comentario_invalido", $"El comentario no puede superar {ComentarioMaximo} caracteres.");
+
+        if (pedido.Estado is not (EstadoPedido.Listo or EstadoPedido.Entregado))
+            return ErrorApi.Conflicto("pedido_no_valorable", "Solo se puede valorar un pedido listo o entregado.");
+        if (await db.Valoraciones.AnyAsync(v => v.PedidoId == id, ct))
+            return YaValorado();
+
+        db.Valoraciones.Add(new Valoracion
+        {
+            PedidoId = id,
+            Puntaje = req.Puntaje,
+            Comentario = comentario,
+            CreadoEn = reloj.GetUtcNow().UtcDateTime
+        });
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            return YaValorado(); // dos envíos simultáneos
+        }
+        return Resultado<bool>.Exito(true);
+    }
+
+    /// <summary>Devuelve el pedido solo si el token de seguimiento coincide.</summary>
+    private async Task<Pedido?> CargarConTokenAsync(int id, string? token, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(token)) return null;
+        var pedido = await db.Pedidos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct);
+        if (pedido is null) return null;
+        var esperado = System.Text.Encoding.UTF8.GetBytes(pedido.TokenSeguimiento);
+        var recibido = System.Text.Encoding.UTF8.GetBytes(token);
+        return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(esperado, recibido) ? pedido : null;
+    }
+
+    private static ErrorApi PedidoNoEncontrado() =>
+        ErrorApi.NoEncontrado("pedido_no_encontrado", "No encontramos ese pedido.");
+
+    private static ErrorApi YaValorado() =>
+        ErrorApi.Conflicto("ya_valorado", "Este pedido ya fue valorado.");
+
     private static ErrorApi CantidadInvalida() =>
         ErrorApi.Invalido("cantidad_invalida", $"Cada producto debe tener entre 1 y {CantidadMaxima} unidades.");
 }
