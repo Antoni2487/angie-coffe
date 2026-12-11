@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: angie
       POSTGRES_PASSWORD: angie
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - angie-db-data:/var/lib/postgresql/data
     healthcheck:
