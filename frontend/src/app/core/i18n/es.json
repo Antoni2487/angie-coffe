@@ -1,5 +1,5 @@
 {
-  "app.nombre": "Angie Coffe",
+  "app.nombre": "Angie Coffee",
   "idioma.cambiar": "English",
   "carta.mesa": "Mesa {n}",
   "carta.cargando": "Cargando la carta…",
@@ -47,5 +47,16 @@
   "valoracion.enviar": "Enviar valoración",
   "valoracion.gracias": "Gracias por tu valoración.",
   "valoracion.error": "No se pudo enviar la valoración. Inténtalo otra vez.",
-  "carta.verEstado": "Ver el estado de tu pedido #{id}"
+  "carta.verEstado": "Ver el estado de tu pedido #{id}",
+  "carta.agregarCorto": "Agregar",
+  "carta.agregado": "{producto} agregado a tu pedido",
+  "carta.categorias": "Categorías de la carta",
+  "carta.resumenVacio": "Aún no agregas nada. Elige algo de la carta y aparecerá aquí.",
+  "carta.revisar": "Revisar y enviar pedido",
+  "carta.unidades": "{n} productos",
+  "carrito.cu": "c/u",
+  "seguimiento.mesa": "Mesa {n}",
+  "seguimiento.sinConexion": "Sin conexión. Reintentando…",
+  "seguimiento.errorCarga": "No pudimos cargar tu pedido. Revisa tu conexión e inténtalo otra vez.",
+  "seguimiento.cargando": "Cargando tu pedido…"
 }

@@ -14,17 +14,17 @@ function hoyLocal(): string {
   selector: 'app-metricas',
   imports: [SolesPipe, DecimalPipe],
   template: `
-    <main class="mx-auto max-w-6xl px-5 py-6">
+    <main class="mx-auto max-w-[90rem] px-4 py-5 sm:px-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <h1 class="text-3xl font-extrabold tracking-tight">Métricas</h1>
-        <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); cargar()">
+        <h1 class="text-[1.75rem] font-extrabold tracking-tight text-espresso sm:text-3xl">Métricas</h1>
+        <form class="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap" (submit)="$event.preventDefault(); cargar()">
           <label class="text-sm font-semibold">Desde
-            <input type="date" class="campo mt-1 block w-auto" [value]="desde()" (change)="desde.set($any($event.target).value)" required />
+            <input type="date" class="campo mt-1 block w-full sm:w-auto" [value]="desde()" (change)="desde.set($any($event.target).value)" required />
           </label>
           <label class="text-sm font-semibold">Hasta
-            <input type="date" class="campo mt-1 block w-auto" [value]="hasta()" (change)="hasta.set($any($event.target).value)" required />
+            <input type="date" class="campo mt-1 block w-full sm:w-auto" [value]="hasta()" (change)="hasta.set($any($event.target).value)" required />
           </label>
-          <button type="submit" class="btn-primario">Ver</button>
+          <button type="submit" class="btn-primario">Ver resultados</button>
           <button type="button" class="btn-secundario" (click)="exportar()" [disabled]="exportando()">
             {{ exportando() ? 'Exportando…' : 'Exportar CSV' }}
           </button>
@@ -32,28 +32,28 @@ function hoyLocal(): string {
       </div>
 
       @if (error(); as e) {
-        <p class="mt-6 rounded-xl border border-cereza/30 bg-cereza/8 px-4 py-3 font-semibold text-cereza" role="alert">{{ e }}</p>
+        <p class="mt-6 rounded-xl border border-vino/30 bg-vino/8 px-4 py-3 font-semibold text-vino" role="alert">{{ e }}</p>
       }
 
       @if (m(); as m) {
-        <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-linea ring-1 ring-linea md:grid-cols-4">
-          <div class="bg-white p-5">
+        <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-linea ring-1 ring-linea lg:grid-cols-4">
+          <div class="bg-papel p-4 sm:p-5">
             <dt class="text-sm font-semibold text-gris">Pedidos</dt>
-            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.totalPedidos }}</dd>
+            <dd class="precio mt-1 text-[clamp(1.75rem,5vw,2.5rem)] font-extrabold text-espresso">{{ m.totalPedidos }}</dd>
           </div>
-          <div class="bg-white p-5">
+          <div class="bg-papel p-4 sm:p-5">
             <dt class="text-sm font-semibold text-gris">Ventas</dt>
-            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.ventasTotales | soles }}</dd>
+            <dd class="precio mt-1 text-[clamp(1.75rem,5vw,2.5rem)] font-extrabold text-espresso">{{ m.ventasTotales | soles }}</dd>
           </div>
-          <div class="bg-white p-5">
+          <div class="bg-papel p-4 sm:p-5">
             <dt class="text-sm font-semibold text-gris">Ticket promedio</dt>
-            <dd class="precio mt-1 text-4xl font-extrabold">{{ m.ticketPromedio | soles }}</dd>
+            <dd class="precio mt-1 text-[clamp(1.75rem,5vw,2.5rem)] font-extrabold text-espresso">{{ m.ticketPromedio | soles }}</dd>
           </div>
-          <div class="bg-white p-5">
+          <div class="bg-papel p-4 sm:p-5">
             <dt class="text-sm font-semibold text-gris">Satisfacción</dt>
             <dd class="mt-1">
               @if (m.puntajePromedio !== null) {
-                <span class="precio text-4xl font-extrabold">{{ m.puntajePromedio | number: '1.1-1' }}</span>
+                <span class="precio text-[clamp(1.75rem,5vw,2.5rem)] font-extrabold text-espresso">{{ m.puntajePromedio | number: '1.1-1' }}</span>
                 <span class="text-gris"> de 5</span>
                 <span class="block text-sm text-gris">{{ m.totalValoraciones }} {{ m.totalValoraciones === 1 ? 'valoración' : 'valoraciones' }}</span>
               } @else {
@@ -67,7 +67,7 @@ function hoyLocal(): string {
           <p class="mt-10 text-lg text-gris">No hay pedidos en estas fechas. Prueba con otro rango.</p>
         } @else {
           <div class="mt-8 grid gap-8 lg:grid-cols-2">
-            <section class="rounded-2xl bg-white p-5 ring-1 ring-linea" aria-labelledby="t-top">
+            <section class="rounded-2xl bg-papel p-5 ring-1 ring-linea" aria-labelledby="t-top">
               <h2 id="t-top" class="text-lg font-extrabold">Productos más pedidos</h2>
               <p class="mb-4 text-sm text-gris">Unidades vendidas</p>
               <ul class="space-y-3">
@@ -77,7 +77,7 @@ function hoyLocal(): string {
                       <span class="font-semibold">{{ t.nombre }}</span>
                       <span class="precio font-semibold">{{ t.cantidad }}</span>
                     </div>
-                    <div class="h-3 rounded-r bg-leche">
+                    <div class="h-3 rounded-r bg-crema">
                       <div class="h-3 rounded-r-[4px] bg-dato" [style.width.%]="(t.cantidad / maxTop()) * 100"></div>
                     </div>
                   </li>
@@ -85,7 +85,7 @@ function hoyLocal(): string {
               </ul>
             </section>
 
-            <section class="rounded-2xl bg-white p-5 ring-1 ring-linea" aria-labelledby="t-hora">
+            <section class="rounded-2xl bg-papel p-5 ring-1 ring-linea" aria-labelledby="t-hora">
               <h2 id="t-hora" class="text-lg font-extrabold">Pedidos por hora</h2>
               <p class="mb-4 text-sm text-gris">
                 @if (horaActiva(); as h) {
@@ -115,7 +115,7 @@ function hoyLocal(): string {
                 </div>
               </div>
               <details class="mt-4 text-sm">
-                <summary class="cursor-pointer font-semibold text-hoja">Ver como tabla</summary>
+                <summary class="cursor-pointer font-semibold text-espresso">Ver como tabla</summary>
                 <table class="mt-2 w-full">
                   <thead><tr class="text-left text-gris"><th class="py-1 font-semibold">Hora</th><th class="py-1 text-right font-semibold">Pedidos</th></tr></thead>
                   <tbody>

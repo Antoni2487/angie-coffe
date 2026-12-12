@@ -16,7 +16,7 @@ describe('CarritoComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [CarritoComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: '**', children: [] }])]
     });
     TestBed.inject(TranslationService).setLang('es');
   });

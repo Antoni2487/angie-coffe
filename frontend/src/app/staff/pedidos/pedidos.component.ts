@@ -25,115 +25,127 @@ const ACCIONES: Record<EstadoPedido, Accion[]> = {
   Cancelado: []
 };
 
-const CLASE_ESTADO: Record<EstadoPedido, string> = {
-  Pendiente: 'bg-cereza text-white',
-  EnPreparacion: 'bg-dorado/25 text-tinta',
-  Listo: 'bg-dato/15 text-hoja',
-  Entregado: '',
-  Cancelado: ''
-};
-
-const ETIQUETA: Record<EstadoPedido, string> = {
-  Pendiente: 'Nuevo',
-  EnPreparacion: 'En preparación',
-  Listo: 'Listo para llevar',
-  Entregado: 'Entregado',
-  Cancelado: 'Cancelado'
-};
-
 @Component({
   selector: 'app-pedidos',
   imports: [SolesPipe],
   template: `
-    <div class="mx-auto grid max-w-7xl gap-8 px-5 py-6 lg:grid-cols-[1fr_20rem]">
-      <section aria-labelledby="titulo-pedidos">
-        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h1 id="titulo-pedidos" class="text-3xl font-extrabold tracking-tight">
-            Pedidos activos <span class="precio text-gris">({{ pedidos().length }})</span>
-          </h1>
-          <p class="text-sm text-gris" aria-live="polite">
-            @if (sinConexion()) {
-              <span class="font-semibold text-cereza">Sin conexión con el servidor. Reintentando…</span>
-            } @else {
-              Se actualiza cada 10 segundos
-            }
-          </p>
-        </div>
-
-        @if (aviso(); as a) {
-          <p class="mb-4 rounded-xl border border-cereza/30 bg-cereza/8 px-4 py-3 font-semibold text-cereza" role="alert">{{ a }}</p>
-        }
-
-        <!-- El riel: las comandas cuelgan de una barra, de la más antigua a la más nueva. -->
-        <div class="rounded-t-xl border-t-[10px] border-hoja/90 pt-1">
-          @if (cargado() && pedidos().length === 0) {
-            <p class="px-1 py-12 text-lg text-gris">No hay pedidos pendientes. Los nuevos aparecen aquí solos.</p>
+    <div class="mx-auto max-w-[90rem] px-4 py-5 sm:px-6">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <h1 class="text-[1.75rem] font-extrabold tracking-tight text-espresso sm:text-3xl">
+          Pedidos activos <span class="precio font-bold text-gris">({{ pedidos().length }})</span>
+        </h1>
+        <p class="flex items-center gap-2 text-sm text-gris" aria-live="polite">
+          @if (sinConexion()) {
+            <span class="size-2.5 rounded-full bg-vino" aria-hidden="true"></span>
+            <span class="font-semibold text-vino">Sin conexión con el servidor. Reintentando…</span>
+          } @else {
+            <span class="size-2.5 rounded-full bg-hoja motion-safe:animate-latido" aria-hidden="true"></span>
+            En vivo, se actualiza cada 10 segundos
           }
-          <ul class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] items-start gap-x-4 gap-y-6">
-            @for (p of pedidos(); track p.id) {
-              <li [attr.data-pedido]="p.id" class="comanda rounded-b-none px-4 pt-3"
-                [class.ring-2]="p.estado === 'Pendiente'" [class.ring-cereza]="p.estado === 'Pendiente'">
-                <div class="flex items-start justify-between gap-2">
-                  <p class="text-4xl leading-none font-extrabold tracking-tight">Mesa {{ p.mesa }}</p>
-                  <span class="precio text-right text-sm font-semibold"
-                    [class.text-cereza]="minutos(p) >= 15" [class.text-gris]="minutos(p) < 15">
-                    {{ minutos(p) }} min
-                  </span>
-                </div>
-                <p class="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                  <span class="rounded-full px-2.5 py-0.5 font-semibold" [class]="claseEstado[p.estado]">
-                    {{ etiqueta[p.estado] }}
-                  </span>
-                  <span class="text-gris">#{{ p.id }}</span>
-                  @if (p.idioma === 'en') {
-                    <span class="rounded-full border border-linea px-2 py-0.5 font-semibold" title="El cliente pidió en inglés">EN</span>
-                  }
-                </p>
+        </p>
+      </div>
 
-                <ul class="comanda-perforada mt-3 space-y-1 pt-3 text-[1.0625rem]">
-                  @for (l of p.items; track l.productoId) {
-                    <li><span class="precio inline-block min-w-7 font-extrabold">{{ l.cantidad }}×</span> {{ l.nombreEs }}</li>
-                  }
-                </ul>
-                @if (p.nota) {
-                  <p class="mt-3 rounded-lg bg-dorado/20 px-3 py-2 font-semibold">“{{ p.nota }}”</p>
+      @if (aviso(); as a) {
+        <p class="mb-4 rounded-xl bg-vino/8 px-4 py-3 font-semibold text-vino ring-1 ring-vino/25" role="alert">{{ a }}</p>
+      }
+
+      <details class="group mb-5 rounded-2xl bg-papel ring-1 ring-linea open:pb-4">
+        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 font-bold text-espresso [&::-webkit-details-marker]:hidden">
+          <span class="flex items-center gap-2">
+            Disponibilidad de productos
+            @if (agotados() > 0) {
+              <span class="rounded-full bg-vino px-2 py-0.5 text-sm text-white">{{ agotados() }} {{ agotados() === 1 ? 'agotado' : 'agotados' }}</span>
+            }
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        </summary>
+        <p class="px-4 pb-3 text-sm text-gris">Desactiva lo que se agotó: deja de aparecer en la carta al instante.</p>
+        <div class="grid gap-x-6 gap-y-4 px-4 sm:grid-cols-2 xl:grid-cols-4">
+          @for (g of grupos(); track g.categoria) {
+            <div>
+              <h2 class="mb-1.5 text-sm font-bold text-gris">{{ g.categoria }}</h2>
+              <ul class="divide-y divide-linea rounded-xl bg-white ring-1 ring-linea">
+                @for (pr of g.productos; track pr.id) {
+                  <li class="flex min-h-12 items-center justify-between gap-3 px-3">
+                    <span [class.text-gris]="!pr.disponible" [class.line-through]="!pr.disponible">{{ pr.nombreEs }}</span>
+                    <button type="button" role="switch" [attr.aria-checked]="pr.disponible"
+                      [attr.aria-label]="(pr.disponible ? 'Marcar agotado: ' : 'Marcar disponible: ') + pr.nombreEs"
+                      (click)="alternar(pr)"
+                      class="relative h-7 w-12 shrink-0 rounded-full transition-colors"
+                      [class.bg-hoja]="pr.disponible" [class.bg-linea]="!pr.disponible">
+                      <span class="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform"
+                        [class.translate-x-5]="pr.disponible"></span>
+                    </button>
+                  </li>
                 }
-                <p class="precio mt-3 text-right text-sm text-gris">{{ p.total | soles }}</p>
-
-                <div class="mt-3 flex gap-2">
-                  @for (a of acciones[p.estado]; track a.estado) {
-                    <button type="button" class="flex-1" [class.btn-primario]="a.tipo === 'primario'" [class.btn-peligro]="a.tipo === 'peligro'"
-                      [disabled]="ocupado() === p.id" (click)="cambiar(p, a)">{{ a.texto }}</button>
-                  }
-                </div>
-              </li>
-            }
-          </ul>
+              </ul>
+            </div>
+          }
         </div>
-      </section>
+      </details>
 
-      <aside aria-labelledby="titulo-productos">
-        <h2 id="titulo-productos" class="text-xl font-extrabold">Productos</h2>
-        <p class="mb-3 text-sm text-gris">Desactiva lo que se agotó: deja de aparecer en la carta al instante.</p>
-        @for (g of grupos(); track g.categoria) {
-          <h3 class="mt-4 mb-1 font-semibold text-gris">{{ g.categoria }}</h3>
-          <ul class="divide-y divide-linea rounded-xl bg-white ring-1 ring-linea">
-            @for (pr of g.productos; track pr.id) {
-              <li class="flex items-center justify-between gap-3 px-3 py-2">
-                <span [class.text-gris]="!pr.disponible" [class.line-through]="!pr.disponible">{{ pr.nombreEs }}</span>
-                <button type="button" role="switch" [attr.aria-checked]="pr.disponible"
-                  [attr.aria-label]="(pr.disponible ? 'Marcar agotado: ' : 'Marcar disponible: ') + pr.nombreEs"
-                  (click)="alternar(pr)"
-                  class="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-                  [class.bg-dato]="pr.disponible" [class.bg-linea]="!pr.disponible">
-                  <span class="absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform"
-                    [class.translate-x-5]="pr.disponible"></span>
-                </button>
-              </li>
-            }
-          </ul>
-        }
-      </aside>
+      @if (cargado() && pedidos().length === 0) {
+        <div class="rounded-2xl border-2 border-dashed border-linea px-6 py-14 text-center">
+          <p class="text-xl font-bold text-espresso">No hay pedidos por atender</p>
+          <p class="mt-1 text-gris">Los nuevos aparecen aquí solos y suena un aviso.</p>
+        </div>
+      } @else {
+        <!-- Tablero de cocina: una columna por estado, de la más antigua a la más nueva. -->
+        <div class="grid items-start gap-5 md:grid-cols-3">
+          @for (col of columnas(); track col.estado) {
+            <section class="rounded-2xl bg-pizarra/[0.04] p-2.5 ring-1 ring-linea" [attr.aria-labelledby]="'col-' + col.estado">
+              <h2 [id]="'col-' + col.estado" class="flex items-center justify-between px-2 pt-1 pb-3 font-extrabold">
+                <span class="flex items-center gap-2">
+                  <span class="size-3 rounded-full" [class]="col.punto" aria-hidden="true"></span>
+                  {{ col.titulo }}
+                </span>
+                <span class="precio rounded-full bg-white px-2.5 py-0.5 text-sm ring-1 ring-linea">{{ col.pedidos.length }}</span>
+              </h2>
+              @if (col.pedidos.length === 0) {
+                <p class="px-2 pb-3 text-sm text-gris">Sin pedidos</p>
+              }
+              <ul class="space-y-4">
+                @for (p of col.pedidos; track p.id) {
+                  <li [attr.data-pedido]="p.id" class="comanda rounded-t-xl px-4 pt-3 shadow-sm"
+                    [class.ring-2]="p.estado === 'Pendiente'" [class.ring-mostaza]="p.estado === 'Pendiente'">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-[2.25rem] leading-none font-extrabold tracking-tight">Mesa {{ p.mesa }}</p>
+                      <span class="precio mt-1 flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-bold"
+                        [class]="minutos(p) >= 15 ? 'bg-vino text-white' : 'text-gris'" [attr.title]="'Hace ' + minutos(p) + ' minutos'">
+                        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                        {{ minutos(p) }} min
+                      </span>
+                    </div>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gris">
+                      <span>Pedido #{{ p.id }}</span>
+                      @if (p.idioma === 'en') {
+                        <span class="rounded-full bg-espresso px-2 py-0.5 text-xs font-bold text-white" title="El cliente pidió en inglés">EN</span>
+                      }
+                    </p>
+
+                    <ul class="comanda-perforada mt-3 space-y-1 pt-3 text-[1.0625rem]">
+                      @for (l of p.items; track l.productoId) {
+                        <li><span class="precio inline-block min-w-8 font-extrabold">{{ l.cantidad }}×</span>{{ l.nombreEs }}</li>
+                      }
+                    </ul>
+                    @if (p.nota) {
+                      <p class="mt-3 rounded-lg bg-mostaza/25 px-3 py-2 font-semibold">“{{ p.nota }}”</p>
+                    }
+                    <p class="precio mt-2 text-right text-sm text-gris">{{ p.total | soles }}</p>
+
+                    <div class="mt-2 flex gap-2">
+                      @for (a of acciones[p.estado]; track a.estado) {
+                        <button type="button" [class]="a.tipo === 'primario' ? (a.estado === 'Entregado' ? 'btn-exito flex-[2]' : 'btn-primario flex-[2]') : 'btn-peligro flex-1'"
+                          [disabled]="ocupado() === p.id" (click)="cambiar(p, a)">{{ a.texto }}</button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
     </div>
   `
 })
@@ -142,8 +154,6 @@ export class PedidosComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly acciones = ACCIONES;
-  protected readonly etiqueta = ETIQUETA;
-  protected readonly claseEstado = CLASE_ESTADO;
   protected readonly pedidos = signal<PedidoStaff[]>([]);
   protected readonly productos = signal<ProductoStaff[]>([]);
   protected readonly cargado = signal(false);
@@ -154,6 +164,17 @@ export class PedidosComponent implements OnInit {
   private vistos: Set<number> | null = null;
   /** Se incrementa con cada cambio de estado; una lista pedida antes de un cambio llega desactualizada. */
   private cambios = 0;
+
+  protected readonly agotados = computed(() => this.productos().filter(p => !p.disponible).length);
+
+  protected readonly columnas = computed(() => {
+    const de = (e: EstadoPedido) => this.pedidos().filter(p => p.estado === e);
+    return [
+      { estado: 'Pendiente', titulo: 'Nuevos', punto: 'bg-mostaza', pedidos: de('Pendiente') },
+      { estado: 'EnPreparacion', titulo: 'En preparación', punto: 'bg-espresso', pedidos: de('EnPreparacion') },
+      { estado: 'Listo', titulo: 'Listos para llevar', punto: 'bg-hoja', pedidos: de('Listo') }
+    ];
+  });
 
   protected readonly grupos = computed(() => {
     const mapa = new Map<string, ProductoStaff[]>();

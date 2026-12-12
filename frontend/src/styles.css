@@ -1,56 +1,112 @@
 @import "tailwindcss";
 
+/* Identidad tomada del local: pizarra con tiza, letrero de neón, logo crema y café,
+   etiquetas mostaza del letrero, manteles vino y enredaderas verdes. */
 @theme {
   --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-neon: "Sacramento", "Brush Script MT", cursive;
 
-  --color-hoja: #1f3a2e;        /* verde hoja: marca, botones principales */
-  --color-hoja-claro: #2d5443;
-  --color-cereza: #b8283a;      /* cereza de café: contador, alertas */
-  --color-leche: #f3f5ef;       /* fondo */
-  --color-papel: #fffefb;       /* comanda */
-  --color-tinta: #1a1d1b;       /* texto */
-  --color-gris: #5d655f;        /* texto secundario (AA sobre leche) */
-  --color-linea: #d7dcd2;
-  --color-dorado: #d9a21b;      /* estrellas */
-  --color-dato: #2f8a5a;        /* barras de gráficos (validado: banda de luminosidad, croma y contraste) */
+  --color-pizarra: #23241f;     /* pared de pizarra */
+  --color-pizarra-2: #2f302a;
+  --color-tiza: #b9ad9c;        /* trazos de tiza (7:1 sobre pizarra) */
+  --color-crema: #f6f0e4;       /* fondo del logo */
+  --color-papel: #fffcf6;       /* comanda / superficies */
+  --color-espresso: #4a2c1d;    /* letras del logo: botones y titulares */
+  --color-espresso-claro: #63402c;
+  --color-tinta: #2b1d15;       /* texto (14:1 sobre crema) */
+  --color-gris: #6b5a4c;        /* texto secundario (5.8:1 sobre crema) */
+  --color-linea: #e3d8c6;
+  --color-mostaza: #e2a63b;     /* etiquetas del letrero */
+  --color-vino: #8e2335;        /* manteles: contador y alertas */
+  --color-hoja: #3f6b35;        /* enredaderas: disponible / listo */
+  --color-dato: #b77b22;        /* barras de gráficos (validado) */
+  --color-neon: #ffd9a0;
+
+  --animate-encender: encender 1.6s ease-out 1;
+  --animate-rebote: rebote 0.35s ease-out 1;
+  --animate-latido: latido 1.8s ease-in-out infinite;
+
+  @keyframes encender {
+    0%, 12% { opacity: 0.25; }
+    14% { opacity: 1; }
+    18% { opacity: 0.4; }
+    24%, 100% { opacity: 1; }
+  }
+  @keyframes rebote {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+  @keyframes latido {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
   body {
-    @apply bg-leche text-tinta font-sans antialiased;
+    @apply bg-crema text-tinta font-sans antialiased;
     font-optical-sizing: auto;
   }
-  :focus-visible { outline: 3px solid var(--color-dorado); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-mostaza); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-mostaza); color: var(--color-tinta); }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
   }
 }
 
 @utility precio { font-variant-numeric: tabular-nums; }
 
+/* Nombre del local como su letrero de neón. */
+@utility neon {
+  font-family: var(--font-neon);
+  font-weight: 400;
+  color: #fff7e8;
+  text-shadow: 0 0 2px #fff3dc, 0 0 10px var(--color-neon), 0 0 24px rgb(245 183 90 / 0.75), 0 0 48px rgb(245 160 60 / 0.35);
+}
+
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
-@utility btn-primario { @apply btn bg-hoja text-white hover:bg-hoja-claro; }
-@utility btn-secundario { @apply btn border border-hoja text-hoja hover:bg-hoja/5; }
-@utility btn-peligro { @apply btn border border-cereza text-cereza hover:bg-cereza/5; }
+@utility btn-primario { @apply btn bg-espresso text-white hover:bg-espresso-claro; }
+@utility btn-secundario { @apply btn border-2 border-espresso/80 text-espresso hover:bg-espresso/5; }
+@utility btn-peligro { @apply btn border-2 border-vino/70 text-vino hover:bg-vino/5; }
+@utility btn-exito { @apply btn bg-hoja text-white hover:brightness-110; }
 
 @utility campo {
-  @apply w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-base outline-none focus:border-hoja focus:ring-2 focus:ring-hoja/20;
+  @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base text-tinta outline-none placeholder:text-gris/70 focus:border-espresso focus:ring-2 focus:ring-mostaza/40;
+}
+
+/* Etiqueta tipo letrero (fondo mostaza). */
+@utility etiqueta {
+  @apply inline-flex items-center rounded-full bg-mostaza px-3 py-0.5 text-sm font-bold text-tinta;
+}
+
+/* Línea punteada entre nombre y precio, como en una carta impresa. */
+@utility guia {
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted rgb(107 90 76 / 0.45);
+  transform: translateY(-0.3em);
 }
 
 /* La comanda: ticket de papel con borde inferior dentado. */
 @utility comanda {
   position: relative;
   background: var(--color-papel);
-  --diente: 10px;
+  --diente: 9px;
   padding-bottom: calc(var(--diente) + 0.75rem);
-  filter: drop-shadow(0 6px 14px rgb(31 58 46 / 0.18));
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
 }
 @utility comanda-perforada { border-top: 2px dashed var(--color-linea); }
+
+/* Solo para lectores de pantalla. */
+@utility solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 
 @media print {
   .no-print { display: none !important; }

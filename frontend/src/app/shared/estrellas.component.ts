@@ -12,7 +12,7 @@ import { TranslationService } from '../core/i18n/translation.service';
           (click)="valor.set(n)"
           class="grid size-12 place-items-center rounded-full transition-transform active:scale-90">
           <svg viewBox="0 0 24 24" class="size-9" aria-hidden="true"
-            [class.text-dorado]="n <= valor()" [class.text-linea]="n > valor()">
+            [class.text-mostaza]="n <= valor()" [class.text-white/25]="n > valor()">
             <path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/>
           </svg>
         </button>
