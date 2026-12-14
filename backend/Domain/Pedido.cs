@@ -14,6 +14,10 @@ public class Pedido
     public DateTime ActualizadoEn { get; set; }
     /// <summary>Mapeado a la columna de sistema xmin: token de concurrencia optimista.</summary>
     public uint Version { get; set; }
+    /// <summary>Método elegido al pedir la cuenta; null si aún no la pidió.</summary>
+    public MetodoPago? MetodoPago { get; set; }
+    public DateTime? CuentaSolicitadaEn { get; set; }
+    public DateTime? CuentaAtendidaEn { get; set; }
     public List<PedidoDetalle> Detalles { get; set; } = [];
     public Valoracion? Valoracion { get; set; }
 }

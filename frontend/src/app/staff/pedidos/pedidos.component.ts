@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { StaffService } from '../../core/api/staff.service';
-import { EstadoPedido, PedidoStaff, ProductoStaff } from '../../core/models/api.models';
+import { CuentaStaff, EstadoPedido, MetodoPago, PedidoStaff, ProductoStaff } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
 
 const POLLING_MS = 10_000;
@@ -47,6 +47,32 @@ const ACCIONES: Record<EstadoPedido, Accion[]> = {
 
       @if (aviso(); as a) {
         <p class="mb-4 rounded-xl bg-vino/8 px-4 py-3 font-semibold text-vino ring-1 ring-vino/25" role="alert">{{ a }}</p>
+      }
+
+      @if (cuentas().length > 0) {
+        <section class="mb-5 rounded-2xl bg-pizarra p-4 text-crema sm:p-5" aria-labelledby="t-cuentas" data-testid="cuentas">
+          <h2 id="t-cuentas" class="flex items-center gap-2 text-lg font-extrabold">
+            <svg viewBox="0 0 24 24" class="size-6 text-mostaza" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>
+            Piden la cuenta
+            <span class="rounded-full bg-mostaza px-2 py-0.5 text-sm text-tinta">{{ cuentas().length }}</span>
+          </h2>
+          <ul class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            @for (c of cuentas(); track c.pedidoId) {
+              <li class="flex items-center gap-3 rounded-xl bg-papel p-3 text-tinta" [attr.data-cuenta]="c.pedidoId">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xl font-extrabold">Mesa {{ c.mesa }}</p>
+                  <p class="text-sm text-gris">Pedido #{{ c.pedidoId }} · hace {{ minutosDesde(c.solicitadaEn) }} min</p>
+                  <p class="mt-1 flex flex-wrap items-center gap-2">
+                    <span class="etiqueta">{{ nombreMetodo[c.metodoPago] }}</span>
+                    <span class="precio font-bold">{{ c.total | soles }}</span>
+                  </p>
+                </div>
+                <button type="button" class="btn-exito shrink-0 px-4" [disabled]="atendiendo() === c.pedidoId" (click)="atender(c)"
+                  [attr.aria-label]="'Marcar atendida la cuenta de la mesa ' + c.mesa">Atendida</button>
+              </li>
+            }
+          </ul>
+        </section>
       }
 
       <details class="group mb-5 rounded-2xl bg-papel ring-1 ring-linea open:pb-4">
@@ -160,6 +186,10 @@ export class PedidosComponent implements OnInit {
   protected readonly sinConexion = signal(false);
   protected readonly aviso = signal<string | null>(null);
   protected readonly ocupado = signal<number | null>(null);
+  protected readonly cuentas = signal<CuentaStaff[]>([]);
+  protected readonly atendiendo = signal<number | null>(null);
+  protected readonly nombreMetodo: Record<MetodoPago, string> = { Yape: 'Yape', Plin: 'Plin', Efectivo: 'Efectivo', Transferencia: 'Transferencia' };
+  private cuentasVistas: Set<number> | null = null;
   private readonly ahora = signal(Date.now());
   private vistos: Set<number> | null = null;
   /** Se incrementa con cada cambio de estado; una lista pedida antes de un cambio llega desactualizada. */
@@ -193,10 +223,41 @@ export class PedidosComponent implements OnInit {
   }
 
   protected minutos(p: PedidoStaff): number {
-    return Math.max(0, Math.floor((this.ahora() - new Date(p.creadoEn).getTime()) / 60_000));
+    return this.minutosDesde(p.creadoEn);
+  }
+
+  protected minutosDesde(fecha: string): number {
+    return Math.max(0, Math.floor((this.ahora() - new Date(fecha).getTime()) / 60_000));
+  }
+
+  private cargarCuentas(): void {
+    this.staff.cuentas().subscribe({
+      next: lista => {
+        if (this.cuentasVistas && lista.some(c => !this.cuentasVistas!.has(c.pedidoId))) sonarAviso(660);
+        this.cuentasVistas = new Set(lista.map(c => c.pedidoId));
+        this.cuentas.set(lista);
+      },
+      error: () => { /* el aviso de conexión ya lo muestra la lista de pedidos */ }
+    });
+  }
+
+  protected atender(c: CuentaStaff): void {
+    this.atendiendo.set(c.pedidoId);
+    this.staff.atenderCuenta(c.pedidoId).subscribe({
+      next: () => {
+        this.atendiendo.set(null);
+        this.cuentas.update(l => l.filter(x => x.pedidoId !== c.pedidoId));
+      },
+      error: (e: HttpErrorResponse) => {
+        this.atendiendo.set(null);
+        if (e.status !== 404) this.aviso.set(`No se pudo marcar la cuenta de la mesa ${c.mesa}. Inténtalo otra vez.`);
+        this.cargarCuentas();
+      }
+    });
   }
 
   private cargar(): void {
+    this.cargarCuentas();
     const cambiosAlPedir = this.cambios;
     this.staff.pedidosActivos().subscribe({
       next: lista => {
@@ -205,7 +266,7 @@ export class PedidosComponent implements OnInit {
         this.cargado.set(true);
         this.avisarNuevos(lista);
         this.pedidos.set(lista);
-        const nuevos = lista.filter(p => p.estado === 'Pendiente').length;
+        const nuevos = lista.filter(p => p.estado === 'Pendiente').length + this.cuentas().length;
         document.title = nuevos > 0 ? `(${nuevos}) Pedidos · Angie Coffe` : 'Pedidos · Angie Coffe';
       },
       error: (e: HttpErrorResponse) => {
@@ -256,12 +317,13 @@ export class PedidosComponent implements OnInit {
   }
 }
 
-function sonarAviso(): void {
+/** Pitido corto; las cuentas usan un tono más grave que los pedidos nuevos. */
+function sonarAviso(frecuencia = 880): void {
   try {
     const ctx = new AudioContext();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.frequency.value = 880;
+    osc.frequency.value = frecuencia;
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);

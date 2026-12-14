@@ -15,9 +15,12 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 - Envío del pedido con total calculado en el servidor
 - Seguimiento del estado del pedido en tiempo casi real
 - Valoración de 1 a 5 estrellas con comentario
+- Pedir la cuenta indicando el método de pago (Yape, Plin, efectivo o transferencia)
+- Cancelar el pedido mientras aún no se prepara
 
 **Personal (con login)**
 - Panel de pedidos activos con actualización automática
+- Aviso con sonido cuando una mesa pide la cuenta, con su método de pago
 - Flujo de estados: `Pendiente → En preparación → Listo → Entregado` (o `Cancelado`)
 - Marcar productos como agotados
 - Gestión de la carta: crear, editar, eliminar y ordenar categorías y productos
@@ -84,7 +87,7 @@ dotnet run -- hash-password "mi-clave-segura"
 ## Pruebas
 
 ```bash
-# Backend: 121 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
+# Backend: 147 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
 dotnet test backend/Tests
 
 # Frontend: pruebas unitarias con Vitest

@@ -37,6 +37,14 @@ public static class StaffEndpoints
             return r.Ok ? Results.Ok(r.Valor) : r.Error!.ToResult();
         });
 
+        staff.MapGet("/cuentas", async (PedidoService servicio, CancellationToken ct) =>
+            Results.Ok(await servicio.CuentasPendientesAsync(ct)));
+
+        staff.MapPost("/pedidos/{id:int}/cuenta/atendida", async (int id, PedidoService servicio, CancellationToken ct) =>
+            await servicio.AtenderCuentaAsync(id, ct)
+                ? Results.NoContent()
+                : ErrorApi.NoEncontrado("cuenta_no_encontrada", "No hay una cuenta pendiente para ese pedido.").ToResult());
+
         staff.MapGet("/productos", async (AppDbContext db, CancellationToken ct) =>
             Results.Ok(await db.Productos.AsNoTracking().Where(p => !p.Archivado)
                 .OrderBy(p => p.Categoria!.Orden).ThenBy(p => p.Id)

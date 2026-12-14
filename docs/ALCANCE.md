@@ -7,6 +7,7 @@
 - Carrito, nota para cocina y envío del pedido
 - Seguimiento del estado del pedido por el cliente
 - Valoración post-pedido (1–5 + comentario)
+- Pedir la cuenta con método de pago (Yape, Plin, efectivo, transferencia) y cancelar el pedido antes de que se prepare
 - Panel del personal: pedidos activos, cambio de estado, productos agotados
 - Gestión de la carta desde el panel: crear, editar, eliminar y ordenar categorías y productos
 - Métricas básicas y exportación CSV
@@ -15,7 +16,7 @@
 
 ## Fuera de alcance
 
-- Pagos en línea (Yape/Plin/tarjeta)
+- Cobro en línea (Yape/Plin/tarjeta): la app solo avisa con qué método pagará el cliente; el cobro se hace en el local
 - Facturación electrónica / comprobantes SUNAT
 - Gestión de mesas desde el panel (se crean por seed)
 - Fotos de productos

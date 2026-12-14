@@ -31,3 +31,5 @@ public record CategoriaGuardarRequest(string? NombreEs, string? NombreEn);
 public record ProductoGuardarRequest(int CategoriaId, string? NombreEs, string? NombreEn, string? DescripcionEs, string? DescripcionEn, decimal Precio, bool Disponible);
 
 public record OrdenCategoriasRequest(List<int>? Ids);
+
+public record CuentaStaffDto(int PedidoId, int Mesa, MetodoPago MetodoPago, decimal Total, DateTime SolicitadaEn);

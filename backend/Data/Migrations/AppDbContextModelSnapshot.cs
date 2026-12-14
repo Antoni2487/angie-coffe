@@ -95,6 +95,12 @@ namespace AngieCoffe.Api.Data.Migrations
                     b.Property<DateTime>("CreadoEn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("CuentaAtendidaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CuentaSolicitadaEn")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -107,6 +113,10 @@ namespace AngieCoffe.Api.Data.Migrations
 
                     b.Property<int>("MesaId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("MetodoPago")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Nota")
                         .HasMaxLength(200)

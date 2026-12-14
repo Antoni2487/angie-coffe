@@ -16,6 +16,12 @@ public record PedidoCreadoDto(int Id, int Mesa, EstadoPedido Estado, decimal Tot
 
 public record LineaPedidoDto(int ProductoId, string NombreEs, string NombreEn, int Cantidad, decimal PrecioUnitario, decimal Subtotal);
 
-public record EstadoPedidoDto(int Id, int Mesa, EstadoPedido Estado, decimal Total, string? Nota, DateTime CreadoEn, DateTime ActualizadoEn, List<LineaPedidoDto> Items, bool Valorado);
+public record EstadoPedidoDto(int Id, int Mesa, EstadoPedido Estado, decimal Total, string? Nota, DateTime CreadoEn, DateTime ActualizadoEn, List<LineaPedidoDto> Items, bool Valorado, CuentaDto? Cuenta);
+
+public record CuentaDto(MetodoPago MetodoPago, DateTime SolicitadaEn, bool Atendida);
+
+public record CancelarPedidoRequest(string? Token);
+
+public record PedirCuentaRequest(string? Token, string? MetodoPago);
 
 public record ValoracionRequest(string? Token, int Puntaje, string? Comentario);

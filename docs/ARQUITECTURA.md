@@ -121,6 +121,10 @@ Errores: `400` (items vacíos, cantidad ≤ 0 o > 20), `404` (mesa), `422` (prod
 { "token": "b1c9...", "puntaje": 5, "comentario": "Rápido y fácil" }
 ```
 
+**POST `/api/pedidos/{id}/cancelar`** `{ "token": "b1c9..." }` → `200` con el estado. Solo mientras el pedido está `Pendiente`; si no, `409 no_cancelable`.
+
+**POST `/api/pedidos/{id}/cuenta`** `{ "token": "b1c9...", "metodoPago": "Yape" }` (`Yape`, `Plin`, `Efectivo` o `Transferencia`) → `200` con el estado, que trae `cuenta: { metodoPago, solicitadaEn, atendida }`. Pedirla otra vez antes de que la atiendan solo cambia el método. Errores: `400 metodo_pago_invalido`, `409 pedido_cancelado`, `409 cuenta_atendida`. El pago se hace en el local; la app solo avisa.
+
 ### Personal (requiere `Authorization: Bearer <jwt>`)
 
 | Método | Ruta | Descripción |
@@ -129,6 +133,8 @@ Errores: `400` (items vacíos, cantidad ≤ 0 o > 20), `404` (mesa), `422` (prod
 | GET | `/api/staff/pedidos?estado=activos` | Pedidos no entregados ni cancelados, del más antiguo al más nuevo |
 | PATCH | `/api/staff/pedidos/{id}/estado` | `{ "estado": "EnPreparacion" }` |
 | PATCH | `/api/staff/productos/{id}/disponibilidad` | `{ "disponible": false }` |
+| GET | `/api/staff/cuentas` | Cuentas pedidas y no atendidas, en orden de llegada: `{ pedidoId, mesa, metodoPago, total, solicitadaEn }` |
+| POST | `/api/staff/pedidos/{id}/cuenta/atendida` | Marca la cuenta como atendida (`404` si no hay una pendiente) |
 | GET | `/api/staff/carta` | Categorías en orden con todos sus productos (incluye agotados) |
 | POST / PUT | `/api/staff/categorias`, `/api/staff/categorias/{id}` | `{ nombreEs, nombreEn? }`; sin `nombreEn` se usa el español |
 | DELETE | `/api/staff/categorias/{id}` | `409 categoria_con_productos` si aún tiene productos |

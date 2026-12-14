@@ -58,7 +58,15 @@ export interface EstadoPedidoDto {
   actualizadoEn: string;
   items: LineaPedido[];
   valorado: boolean;
+  cuenta: CuentaPedido | null;
 }
+
+export type MetodoPago = 'Yape' | 'Plin' | 'Efectivo' | 'Transferencia';
+export const METODOS_PAGO: MetodoPago[] = ['Yape', 'Plin', 'Efectivo', 'Transferencia'];
+
+export interface CuentaPedido { metodoPago: MetodoPago; solicitadaEn: string; atendida: boolean; }
+
+export interface CuentaStaff { pedidoId: number; mesa: number; metodoPago: MetodoPago; total: number; solicitadaEn: string; }
 
 export interface ValoracionRequest { token: string; puntaje: number; comentario: string | null; }
 

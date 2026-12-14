@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  CategoriaAdmin, CategoriaGuardar, EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoAdmin, ProductoGuardar, ProductoStaff
+  CategoriaAdmin, CategoriaGuardar, CuentaStaff, EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoAdmin, ProductoGuardar, ProductoStaff
 } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,14 @@ export class StaffService {
 
   cambiarEstado(id: number, estado: EstadoPedido) {
     return this.http.patch<PedidoStaff>(`${this.base}/pedidos/${id}/estado`, { estado });
+  }
+
+  cuentas() {
+    return this.http.get<CuentaStaff[]>(`${this.base}/cuentas`);
+  }
+
+  atenderCuenta(pedidoId: number) {
+    return this.http.post<void>(`${this.base}/pedidos/${pedidoId}/cuenta/atendida`, null);
   }
 
   productos() {

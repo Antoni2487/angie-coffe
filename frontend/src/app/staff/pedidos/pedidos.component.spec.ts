@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { PedidosComponent } from './pedidos.component';
-import { EstadoPedido, PedidoStaff } from '../../core/models/api.models';
+import { CuentaStaff, EstadoPedido, PedidoStaff } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
 
 function pedido(id: number, estado: EstadoPedido): PedidoStaff {
@@ -27,10 +27,11 @@ describe('PedidosComponent', () => {
 
   let fixtureActual: ReturnType<typeof TestBed.createComponent<PedidosComponent>>;
 
-  async function montar(pedidos: PedidoStaff[]) {
+  async function montar(pedidos: PedidoStaff[], cuentas: CuentaStaff[] = []) {
     const fixture = TestBed.createComponent(PedidosComponent);
     fixtureActual = fixture;
     fixture.detectChanges();
+    http.expectOne(`${environment.apiUrl}/staff/cuentas`).flush(cuentas);
     http.expectOne(r => r.url === `${environment.apiUrl}/staff/pedidos`).flush(pedidos);
     http.expectOne(`${environment.apiUrl}/staff/productos`).flush([]);
     await fixture.whenStable();
@@ -83,5 +84,32 @@ describe('PedidosComponent', () => {
     await fixtureActual.whenStable();
 
     expect(botones(el, 1)).toEqual(['Listo', 'Cancelar']);
+  });
+
+  it('muestra quién pide la cuenta, con método y total', async () => {
+    const el = await montar([], [{ pedidoId: 7, mesa: 5, metodoPago: 'Transferencia', total: 31.5, solicitadaEn: new Date().toISOString() }]);
+
+    const card = el.querySelector('[data-cuenta="7"]')!;
+    expect(card.textContent).toContain('Mesa 5');
+    expect(card.textContent).toContain('Transferencia');
+    expect(card.textContent).toContain('S/ 31.50');
+  });
+
+  it('sin cuentas pedidas no muestra el aviso', async () => {
+    const el = await montar([]);
+    expect(el.querySelector('[data-testid="cuentas"]')).toBeNull();
+  });
+
+  it('Atendida avisa al servidor y quita la cuenta', async () => {
+    const el = await montar([], [{ pedidoId: 7, mesa: 5, metodoPago: 'Yape', total: 9, solicitadaEn: new Date().toISOString() }]);
+
+    (el.querySelector('[data-cuenta="7"] button') as HTMLButtonElement).click();
+    const req = http.expectOne(`${environment.apiUrl}/staff/pedidos/7/cuenta/atendida`);
+    expect(req.request.method).toBe('POST');
+    req.flush(null);
+    fixtureActual.detectChanges();
+    await fixtureActual.whenStable();
+
+    expect(el.querySelector('[data-testid="cuentas"]')).toBeNull();
   });
 });

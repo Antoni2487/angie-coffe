@@ -80,16 +80,75 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
         var pedido = await CargarConTokenAsync(id, token, ct);
         if (pedido is null) return PedidoNoEncontrado();
 
-        var dto = await db.Pedidos.AsNoTracking()
+        return Resultado<EstadoPedidoDto>.Exito(await EstadoDtoAsync(id, ct));
+    }
+
+    private Task<EstadoPedidoDto> EstadoDtoAsync(int id, CancellationToken ct) =>
+        db.Pedidos.AsNoTracking()
             .Where(p => p.Id == id)
             .Select(p => new EstadoPedidoDto(
                 p.Id, p.Mesa!.Numero, p.Estado, p.Total, p.Nota, p.CreadoEn, p.ActualizadoEn,
                 p.Detalles.OrderBy(d => d.Id).Select(d => new LineaPedidoDto(
                     d.ProductoId, d.Producto!.NombreEs, d.Producto.NombreEn, d.Cantidad, d.PrecioUnitario, d.Subtotal)).ToList(),
-                p.Valoracion != null))
+                p.Valoracion != null,
+                p.MetodoPago == null ? null : new CuentaDto(p.MetodoPago.Value, p.CuentaSolicitadaEn!.Value, p.CuentaAtendidaEn != null)))
             .SingleAsync(ct);
-        return Resultado<EstadoPedidoDto>.Exito(dto);
+
+    /// <summary>El cliente cancela solo mientras el pedido sigue en "Recibido" (aún no se prepara nada).</summary>
+    public async Task<Resultado<EstadoPedidoDto>> CancelarAsync(int id, string? token, CancellationToken ct)
+    {
+        if (await CargarConTokenAsync(id, token, ct) is null) return PedidoNoEncontrado();
+
+        // Update condicional y atómico: si el personal lo pasó a preparación en paralelo, no se cancela.
+        var n = await db.Pedidos.Where(p => p.Id == id && p.Estado == EstadoPedido.Pendiente)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.Estado, EstadoPedido.Cancelado)
+                .SetProperty(p => p.ActualizadoEn, reloj.GetUtcNow().UtcDateTime), ct);
+        if (n == 0)
+            return ErrorApi.Conflicto("no_cancelable", "Tu pedido ya se está preparando. Para cancelarlo, habla con el personal.");
+        return Resultado<EstadoPedidoDto>.Exito(await EstadoDtoAsync(id, ct));
     }
+
+    /// <summary>Avisa al personal que la mesa quiere pagar. Volver a pedirla solo cambia el método.</summary>
+    public async Task<Resultado<EstadoPedidoDto>> PedirCuentaAsync(int id, PedirCuentaRequest req, CancellationToken ct)
+    {
+        var pedido = await CargarConTokenAsync(id, req.Token, ct);
+        if (pedido is null) return PedidoNoEncontrado();
+
+        var nombre = Enum.GetNames<MetodoPago>()
+            .FirstOrDefault(n => string.Equals(n, req.MetodoPago?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (nombre is null)
+            return ErrorApi.Invalido("metodo_pago_invalido", "Elige Yape, Plin, Efectivo o Transferencia.");
+        var metodo = Enum.Parse<MetodoPago>(nombre);
+
+        if (pedido.Estado == EstadoPedido.Cancelado)
+            return ErrorApi.Conflicto("pedido_cancelado", "Este pedido fue cancelado.");
+        if (pedido.CuentaAtendidaEn is not null)
+            return CuentaAtendida();
+
+        var ahora = reloj.GetUtcNow().UtcDateTime;
+        var n = await db.Pedidos
+            .Where(p => p.Id == id && p.Estado != EstadoPedido.Cancelado && p.CuentaAtendidaEn == null)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.MetodoPago, metodo)
+                .SetProperty(p => p.CuentaSolicitadaEn, p => p.CuentaSolicitadaEn ?? ahora), ct);
+        if (n == 0) return CuentaAtendida(); // cambió entre la lectura y la escritura
+        return Resultado<EstadoPedidoDto>.Exito(await EstadoDtoAsync(id, ct));
+    }
+
+    public async Task<List<CuentaStaffDto>> CuentasPendientesAsync(CancellationToken ct) =>
+        await db.Pedidos.AsNoTracking()
+            .Where(p => p.CuentaSolicitadaEn != null && p.CuentaAtendidaEn == null && p.Estado != EstadoPedido.Cancelado)
+            .OrderBy(p => p.CuentaSolicitadaEn).ThenBy(p => p.Id)
+            .Select(p => new CuentaStaffDto(p.Id, p.Mesa!.Numero, p.MetodoPago!.Value, p.Total, p.CuentaSolicitadaEn!.Value))
+            .ToListAsync(ct);
+
+    public async Task<bool> AtenderCuentaAsync(int id, CancellationToken ct) =>
+        await db.Pedidos.Where(p => p.Id == id && p.CuentaSolicitadaEn != null && p.CuentaAtendidaEn == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.CuentaAtendidaEn, reloj.GetUtcNow().UtcDateTime), ct) > 0;
+
+    private static ErrorApi CuentaAtendida() =>
+        ErrorApi.Conflicto("cuenta_atendida", "El personal ya atendió tu cuenta.");
 
     public async Task<Resultado<bool>> ValorarAsync(int id, ValoracionRequest req, CancellationToken ct)
     {

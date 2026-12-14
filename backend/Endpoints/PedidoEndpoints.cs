@@ -29,6 +29,18 @@ public static class PedidoEndpoints
             return r.Ok ? Results.NoContent() : r.Error!.ToResult();
         });
 
+        api.MapPost("/pedidos/{id:int}/cancelar", async (int id, CancelarPedidoRequest req, PedidoService servicio, CancellationToken ct) =>
+        {
+            var r = await servicio.CancelarAsync(id, req.Token, ct);
+            return r.Ok ? Results.Ok(r.Valor) : r.Error!.ToResult();
+        });
+
+        api.MapPost("/pedidos/{id:int}/cuenta", async (int id, PedirCuentaRequest req, PedidoService servicio, CancellationToken ct) =>
+        {
+            var r = await servicio.PedirCuentaAsync(id, req, ct);
+            return r.Ok ? Results.Ok(r.Valor) : r.Error!.ToResult();
+        });
+
         return api;
     }
 }

@@ -45,6 +45,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Idioma).HasMaxLength(2);
             e.Property(x => x.TokenSeguimiento).HasMaxLength(64);
             e.Property(x => x.Version).IsRowVersion();
+            e.Property(x => x.MetodoPago).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.CreadoEn);
             e.HasIndex(x => x.Estado);
             e.HasMany(x => x.Detalles).WithOne().HasForeignKey(d => d.PedidoId);
