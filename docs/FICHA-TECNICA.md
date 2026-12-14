@@ -34,7 +34,7 @@ En una cafetería pequeña con atención convencional, en horas punta el persona
 - Arquitectura escalable para ofrecer el sistema como servicio a otras cafeterías.
 
 ## Tecnología utilizada
-Aplicación web desarrollada en Angular (interfaz), ASP.NET Core (servidor) y PostgreSQL (base de datos), desplegada en la nube (Vercel, Render y Neon).
+Aplicación web desarrollada en Angular (interfaz), ASP.NET Core (servidor) y PostgreSQL (base de datos), desplegada en la nube (Vercel, Render y Supabase).
 
 ## Costos de operación del prototipo
 Infraestructura en planes gratuitos: S/ 0 mensuales. Impresión de QR: costo mínimo (una hoja por mesa). Para operación continua se recomienda un plan de hosting pagado (referencial: USD 7–20/mes).

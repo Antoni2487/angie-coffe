@@ -34,7 +34,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 | ORM | Entity Framework Core + Npgsql |
 | Base de datos | PostgreSQL |
 | Auth | JWT (solo panel del personal) |
-| Deploy | Vercel (front) · Render (API, Docker) · Neon (PostgreSQL) |
+| Deploy | Vercel (front) · Render (API, Docker) · Supabase (PostgreSQL) |
 
 ## Estructura del repositorio
 

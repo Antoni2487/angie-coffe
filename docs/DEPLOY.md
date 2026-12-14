@@ -4,7 +4,7 @@
 |---|---|---|
 | Frontend | Vercel | Gratis |
 | API | Render (Web Service, Docker) | Gratis |
-| Base de datos | Neon (PostgreSQL) | Gratis |
+| Base de datos | Supabase (PostgreSQL) | Gratis |
 
 ## Variables de entorno
 
@@ -12,7 +12,7 @@
 
 | Variable | Ejemplo | Descripción |
 |---|---|---|
-| `ConnectionStrings__Default` | `Host=...neon.tech;Database=angie;Username=...;Password=...;SSL Mode=Require` | Cadena de Neon |
+| `ConnectionStrings__Default` | `Host=aws-0-<region>.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<ref>;Password=<clave>;SSL Mode=Require` | Cadena del **Session pooler** de Supabase (ver paso 1) |
 | `Jwt__Key` | (cadena aleatoria ≥ 32 caracteres) | Firma de tokens |
 | `Jwt__Issuer` | `angie-coffe-api` | |
 | `Jwt__ExpiraMinutos` | `480` | Duración de la sesión del personal |
@@ -35,12 +35,16 @@ export const environment = {
 
 ## Pasos
 
-1. **Neon:** crear proyecto y copiar la cadena de conexión.
+1. **Supabase:** crear proyecto (región cercana, p. ej. São Paulo) y guardar la contraseña de la base.
+   En **Connect → Connection string** elige **Session pooler** (puerto 5432) y conviértela al formato de Npgsql de la tabla.
+   - No uses la conexión directa (`db.<ref>.supabase.co`): es solo IPv6 y Render no la alcanza.
+   - No uses el Transaction pooler (puerto 6543): rompe las sentencias preparadas de Npgsql.
+   - La API crea sus tablas en el esquema `public`; no hace falta crearlas desde el panel de Supabase.
 2. **Migraciones:** la API aplica las migraciones pendientes y el seed al iniciar (`Db__MigrarAlIniciar=true` por defecto). Para hacerlo a mano desde local:
    ```bash
    cd backend
    dotnet tool restore
-   dotnet ef database update --connection "<cadena-neon>"
+   dotnet ef database update --connection "<cadena-supabase>"
    ```
    El seed solo inserta datos si las tablas están vacías.
 3. **Render:** New Web Service → repo → Root Directory `backend` → Runtime Docker → cargar variables.

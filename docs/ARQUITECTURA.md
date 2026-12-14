@@ -3,7 +3,7 @@
 ## Visión general
 
 ```
- [Celular cliente] ──QR──▶ Angular (Vercel) ──HTTPS/JSON──▶ ASP.NET Core API (Render) ──▶ PostgreSQL (Neon)
+ [Celular cliente] ──QR──▶ Angular (Vercel) ──HTTPS/JSON──▶ ASP.NET Core API (Render) ──▶ PostgreSQL (Supabase)
  [Tablet/PC staff] ───────▶ Angular /staff  ──JWT────────▶        └ polling 10 s
 ```
 
