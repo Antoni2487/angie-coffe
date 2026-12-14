@@ -40,6 +40,7 @@ export class StaffLayoutComponent {
   protected readonly auth = inject(AuthService);
   protected readonly links = [
     { ruta: '/staff/pedidos', texto: 'Pedidos', icono: 'M9 4h6l1 2h3v14H5V6h3zM9 11h6M9 15h4' },
+    { ruta: '/staff/carta', texto: 'Carta', icono: 'M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M8 7h6M8 10h4' },
     { ruta: '/staff/metricas', texto: 'Métricas', icono: 'M4 20h16M7 16v-5M12 16V7M17 16v-8' },
     { ruta: '/staff/qr', texto: 'Códigos QR', icono: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2' }
   ];

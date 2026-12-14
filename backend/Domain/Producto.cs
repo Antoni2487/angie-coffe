@@ -12,4 +12,6 @@ public class Producto
     public decimal Precio { get; set; }
     public string? ImagenUrl { get; set; }
     public bool Disponible { get; set; } = true;
+    /// <summary>Eliminado de la carta; se conserva para el historial de pedidos.</summary>
+    public bool Archivado { get; set; }
 }

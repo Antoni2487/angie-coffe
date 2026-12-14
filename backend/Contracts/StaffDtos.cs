@@ -21,3 +21,13 @@ public record MetricasDto(int TotalPedidos, decimal VentasTotales, decimal Ticke
 public record TopProductoDto(string Nombre, int Cantidad);
 
 public record PedidosHoraDto(int Hora, int Cantidad);
+
+public record ProductoAdminDto(int Id, int CategoriaId, string NombreEs, string NombreEn, string? DescripcionEs, string? DescripcionEn, decimal Precio, bool Disponible);
+
+public record CategoriaAdminDto(int Id, string NombreEs, string NombreEn, int Orden, List<ProductoAdminDto> Productos);
+
+public record CategoriaGuardarRequest(string? NombreEs, string? NombreEn);
+
+public record ProductoGuardarRequest(int CategoriaId, string? NombreEs, string? NombreEn, string? DescripcionEs, string? DescripcionEn, decimal Precio, bool Disponible);
+
+public record OrdenCategoriasRequest(List<int>? Ids);

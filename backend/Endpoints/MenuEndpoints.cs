@@ -21,10 +21,10 @@ public static class MenuEndpoints
 
         api.MapGet("/menu", async (AppDbContext db, CancellationToken ct) =>
         {
-            var categorias = await db.Categorias.AsNoTracking()
+            var categorias = await db.Categorias.AsNoTracking().Where(c => !c.Archivada)
                 .OrderBy(c => c.Orden).ThenBy(c => c.Id)
                 .Select(c => new CategoriaMenuDto(c.Id, c.NombreEs, c.NombreEn,
-                    c.Productos.Where(p => p.Disponible).OrderBy(p => p.Id)
+                    c.Productos.Where(p => p.Disponible && !p.Archivado).OrderBy(p => p.Id)
                         .Select(p => new ProductoMenuDto(p.Id, p.NombreEs, p.NombreEn, p.DescripcionEs, p.DescripcionEn, p.Precio, p.ImagenUrl))
                         .ToList()))
                 .ToListAsync(ct);

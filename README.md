@@ -20,6 +20,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 - Panel de pedidos activos con actualización automática
 - Flujo de estados: `Pendiente → En preparación → Listo → Entregado` (o `Cancelado`)
 - Marcar productos como agotados
+- Gestión de la carta: crear, editar, eliminar y ordenar categorías y productos
 - Métricas: pedidos, ticket promedio, satisfacción, productos más pedidos
 - Exportación de pedidos y valoraciones a CSV
 - Generación e impresión de los QR por mesa
@@ -83,7 +84,7 @@ dotnet run -- hash-password "mi-clave-segura"
 ## Pruebas
 
 ```bash
-# Backend: 92 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
+# Backend: 121 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
 dotnet test backend/Tests
 
 # Frontend: pruebas unitarias con Vitest

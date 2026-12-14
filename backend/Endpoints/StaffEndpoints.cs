@@ -38,14 +38,14 @@ public static class StaffEndpoints
         });
 
         staff.MapGet("/productos", async (AppDbContext db, CancellationToken ct) =>
-            Results.Ok(await db.Productos.AsNoTracking()
+            Results.Ok(await db.Productos.AsNoTracking().Where(p => !p.Archivado)
                 .OrderBy(p => p.Categoria!.Orden).ThenBy(p => p.Id)
                 .Select(p => new ProductoStaffDto(p.Id, p.Categoria!.NombreEs, p.NombreEs, p.Precio, p.Disponible))
                 .ToListAsync(ct)));
 
         staff.MapPatch("/productos/{id:int}/disponibilidad", async (int id, DisponibilidadRequest req, AppDbContext db, CancellationToken ct) =>
         {
-            var n = await db.Productos.Where(p => p.Id == id)
+            var n = await db.Productos.Where(p => p.Id == id && !p.Archivado)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.Disponible, req.Disponible), ct);
             return n == 0
                 ? ErrorApi.NoEncontrado("producto_no_encontrado", "El producto no existe.").ToResult()

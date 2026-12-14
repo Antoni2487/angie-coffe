@@ -8,6 +8,7 @@
 - Seguimiento del estado del pedido por el cliente
 - Valoración post-pedido (1–5 + comentario)
 - Panel del personal: pedidos activos, cambio de estado, productos agotados
+- Gestión de la carta desde el panel: crear, editar, eliminar y ordenar categorías y productos
 - Métricas básicas y exportación CSV
 - Despliegue en servicios gratuitos
 - Documentación técnica y ficha para anexos
@@ -16,7 +17,8 @@
 
 - Pagos en línea (Yape/Plin/tarjeta)
 - Facturación electrónica / comprobantes SUNAT
-- CRUD completo de productos, categorías y mesas desde el panel (la carta se carga por seed)
+- Gestión de mesas desde el panel (se crean por seed)
+- Fotos de productos
 - Múltiples usuarios y roles del personal
 - Notificaciones push o por WhatsApp
 - Inventario, caja o reportes contables

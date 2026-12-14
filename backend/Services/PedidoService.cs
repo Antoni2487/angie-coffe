@@ -37,7 +37,7 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
 
         var ids = items.Select(i => i.ProductoId).ToList();
         var productos = await db.Productos.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
-        var faltante = items.FirstOrDefault(i => !productos.TryGetValue(i.ProductoId, out var p) || !p.Disponible);
+        var faltante = items.FirstOrDefault(i => !productos.TryGetValue(i.ProductoId, out var p) || !p.Disponible || p.Archivado);
         if (faltante != default)
             return new ErrorApi(StatusCodes.Status422UnprocessableEntity, "producto_no_disponible",
                 "Uno de los productos ya no está disponible.", faltante.ProductoId);

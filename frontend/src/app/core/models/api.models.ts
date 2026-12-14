@@ -92,3 +92,20 @@ export interface Metricas {
 
 /** Cuerpo de error de la API. */
 export interface ErrorApi { codigo: string; mensaje: string; productoId?: number; }
+
+export interface ProductoAdmin {
+  id: number;
+  categoriaId: number;
+  nombreEs: string;
+  nombreEn: string;
+  descripcionEs: string | null;
+  descripcionEn: string | null;
+  precio: number;
+  disponible: boolean;
+}
+
+export interface CategoriaAdmin { id: number; nombreEs: string; nombreEn: string; orden: number; productos: ProductoAdmin[]; }
+
+export interface CategoriaGuardar { nombreEs: string; nombreEn: string | null; }
+
+export type ProductoGuardar = Omit<ProductoAdmin, 'id'>;

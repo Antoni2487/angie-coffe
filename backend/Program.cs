@@ -80,7 +80,7 @@ var api = app.MapGroup("/api");
 api.MapMenuEndpoints();
 api.MapPedidoEndpoints();
 api.MapAuthEndpoints();
-api.MapGroup("/staff").RequireAuthorization().MapStaffEndpoints();
+api.MapGroup("/staff").RequireAuthorization().MapStaffEndpoints().MapCartaEndpoints();
 app.MapGet("/", () => Results.Ok(new { servicio = "Angie Coffe API", estado = "ok" }));
 
 // Migración + seed al iniciar (idempotentes).

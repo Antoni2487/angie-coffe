@@ -129,6 +129,12 @@ Errores: `400` (items vacíos, cantidad ≤ 0 o > 20), `404` (mesa), `422` (prod
 | GET | `/api/staff/pedidos?estado=activos` | Pedidos no entregados ni cancelados, del más antiguo al más nuevo |
 | PATCH | `/api/staff/pedidos/{id}/estado` | `{ "estado": "EnPreparacion" }` |
 | PATCH | `/api/staff/productos/{id}/disponibilidad` | `{ "disponible": false }` |
+| GET | `/api/staff/carta` | Categorías en orden con todos sus productos (incluye agotados) |
+| POST / PUT | `/api/staff/categorias`, `/api/staff/categorias/{id}` | `{ nombreEs, nombreEn? }`; sin `nombreEn` se usa el español |
+| DELETE | `/api/staff/categorias/{id}` | `409 categoria_con_productos` si aún tiene productos |
+| PUT | `/api/staff/categorias/orden` | `{ "ids": [3, 1, 2] }` con todas las categorías |
+| POST / PUT | `/api/staff/productos`, `/api/staff/productos/{id}` | `{ categoriaId, nombreEs, nombreEn?, descripcionEs?, descripcionEn?, precio, disponible }` |
+| DELETE | `/api/staff/productos/{id}` | Archiva: sale de la carta, pero los pedidos y métricas pasados lo conservan |
 | GET | `/api/staff/mesas` | Mesas con su link de QR |
 | GET | `/api/staff/metricas?desde=&hasta=` | Totales, ticket promedio, puntaje promedio, top productos, pedidos por hora |
 | GET | `/api/staff/export/pedidos.csv` | Pedidos con detalle y valoración |

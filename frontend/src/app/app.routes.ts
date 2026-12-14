@@ -18,6 +18,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'pedidos' },
       { path: 'pedidos', title: 'Pedidos · Angie Coffe', loadComponent: () => import('./staff/pedidos/pedidos.component').then(m => m.PedidosComponent) },
+      { path: 'carta', title: 'Carta · Angie Coffe', loadComponent: () => import('./staff/carta/carta-admin.component').then(m => m.CartaAdminComponent) },
       { path: 'metricas', title: 'Métricas · Angie Coffe', loadComponent: () => import('./staff/metricas/metricas.component').then(m => m.MetricasComponent) },
       { path: 'qr', title: 'Códigos QR · Angie Coffe', loadComponent: () => import('./staff/qr/qr.component').then(m => m.QrComponent) }
     ]

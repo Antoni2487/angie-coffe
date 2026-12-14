@@ -76,7 +76,7 @@
 @utility btn-exito { @apply btn bg-hoja text-white hover:brightness-110; }
 
 @utility campo {
-  @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base text-tinta outline-none placeholder:text-gris/70 focus:border-espresso focus:ring-2 focus:ring-mostaza/40;
+  @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base font-normal text-tinta outline-none placeholder:text-gris/70 focus:border-espresso focus:ring-2 focus:ring-mostaza/40;
 }
 
 /* Etiqueta tipo letrero (fondo mostaza). */
@@ -102,6 +102,13 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
 }
 @utility comanda-perforada { border-top: 2px dashed var(--color-linea); }
+
+/* Botón de solo icono, con área táctil de 44px. */
+@utility icono {
+  @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-espresso/10 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent;
+}
+
+@utility etiqueta-campo { @apply block text-sm font-bold text-tinta; }
 
 /* Solo para lectores de pantalla. */
 @utility solo-lector {

@@ -30,6 +30,9 @@ namespace AngieCoffe.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Archivada")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("NombreEn")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -176,6 +179,9 @@ namespace AngieCoffe.Api.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Archivado")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("CategoriaId")
                         .HasColumnType("integer");

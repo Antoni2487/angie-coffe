@@ -1,7 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoStaff } from '../models/api.models';
+import {
+  CategoriaAdmin, CategoriaGuardar, EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoAdmin, ProductoGuardar, ProductoStaff
+} from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
@@ -37,5 +39,37 @@ export class StaffService {
       params: new HttpParams().set('desde', desde).set('hasta', hasta),
       responseType: 'blob'
     });
+  }
+
+  carta() {
+    return this.http.get<CategoriaAdmin[]>(`${this.base}/carta`);
+  }
+
+  crearCategoria(datos: CategoriaGuardar) {
+    return this.http.post<CategoriaAdmin>(`${this.base}/categorias`, datos);
+  }
+
+  editarCategoria(id: number, datos: CategoriaGuardar) {
+    return this.http.put<CategoriaAdmin>(`${this.base}/categorias/${id}`, datos);
+  }
+
+  eliminarCategoria(id: number) {
+    return this.http.delete<void>(`${this.base}/categorias/${id}`);
+  }
+
+  ordenarCategorias(ids: number[]) {
+    return this.http.put<void>(`${this.base}/categorias/orden`, { ids });
+  }
+
+  crearProducto(datos: ProductoGuardar) {
+    return this.http.post<ProductoAdmin>(`${this.base}/productos`, datos);
+  }
+
+  editarProducto(id: number, datos: ProductoGuardar) {
+    return this.http.put<ProductoAdmin>(`${this.base}/productos/${id}`, datos);
+  }
+
+  eliminarProducto(id: number) {
+    return this.http.delete<void>(`${this.base}/productos/${id}`);
   }
 }
