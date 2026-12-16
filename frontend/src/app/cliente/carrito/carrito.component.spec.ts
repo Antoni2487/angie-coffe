@@ -81,4 +81,40 @@ describe('CarritoComponent', () => {
 
     expect(JSON.parse(sessionStorage.getItem('ac.ultimo.k7f2q9')!)).toEqual({ id: 128, token: 'tok128' });
   });
+
+  it('muestra sugerencias para el carrito y envía como recomendado lo agregado desde ahí', async () => {
+    const { fixture, store, el } = await montar();
+    const http = TestBed.inject(HttpTestingController);
+    const cheesecake = { id: 12, nombreEs: 'Cheesecake de maracuyá', nombreEn: 'Passion fruit cheesecake', descripcionEs: null, descripcionEn: null, precio: 12, imagenUrl: null };
+    http.expectOne(`${environment.apiUrl}/recomendaciones?productos=3,9`)
+      .flush({ masPedidos: [], sugeridos: [{ producto: cheesecake, motivo: 'combina', conProductoId: 3 }] });
+    await fixture.whenStable();
+
+    const seccion = el.querySelector('[data-testid="sugerencias"]') as HTMLElement;
+    expect(seccion.textContent).toContain('Combina bien con tu pedido');
+    expect(seccion.textContent).toContain('Otros clientes lo piden con Capuccino');
+    (seccion.querySelector('button') as HTMLButtonElement).click();
+    expect(store.cantidadDe(12)).toBe(1);
+
+    // Cambió el contenido del carrito: se piden sugerencias nuevas.
+    await fixture.whenStable();
+    http.expectOne(`${environment.apiUrl}/recomendaciones?productos=3,9,12`).flush({ masPedidos: [], sugeridos: [] });
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="sugerencias"]')).toBeNull();
+
+    (el.querySelector('[data-testid="enviar"]') as HTMLButtonElement).click();
+    expect(http.expectOne(`${environment.apiUrl}/pedidos`).request.body.items).toEqual([
+      { productoId: 3, cantidad: 1 }, { productoId: 9, cantidad: 1 }, { productoId: 12, cantidad: 1, recomendado: true }
+    ]);
+  });
+
+  it('si las sugerencias fallan, el carrito sigue funcionando', async () => {
+    const { fixture, el } = await montar();
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/recomendaciones?productos=3,9`)
+      .flush(null, { status: 500, statusText: 'Error' });
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="sugerencias"]')).toBeNull();
+    expect((el.querySelector('[data-testid="enviar"]') as HTMLButtonElement).disabled).toBe(false);
+  });
 });

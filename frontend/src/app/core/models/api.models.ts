@@ -22,7 +22,13 @@ export interface CategoriaMenu {
   productos: ProductoMenu[];
 }
 
-export interface ItemPedidoRequest { productoId: number; cantidad: number; }
+export interface ItemPedidoRequest { productoId: number; cantidad: number; recomendado?: boolean; }
+
+export type MotivoSugerencia = 'combina' | 'popular' | 'complemento';
+
+export interface Sugerencia { producto: ProductoMenu; motivo: MotivoSugerencia; conProductoId: number | null; }
+
+export interface Recomendaciones { masPedidos: ProductoMenu[]; sugeridos: Sugerencia[]; }
 
 export interface CrearPedidoRequest {
   codigoMesa: string;
@@ -96,6 +102,7 @@ export interface Metricas {
   totalValoraciones: number;
   topProductos: { nombre: string; cantidad: number }[];
   pedidosPorHora: { hora: number; cantidad: number }[];
+  recomendaciones: { pedidosConRecomendacion: number; unidades: number; ventas: number; porcentajeVentas: number };
 }
 
 /** Cuerpo de error de la API. */

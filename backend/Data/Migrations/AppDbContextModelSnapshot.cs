@@ -169,6 +169,9 @@ namespace AngieCoffe.Api.Data.Migrations
                     b.Property<int>("ProductoId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("Recomendado")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("Subtotal")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");

@@ -81,5 +81,11 @@
   "cancelar.si": "Sí, cancelar",
   "cancelar.no": "No, mantenerlo",
   "cancelar.tarde": "Ya empezamos a prepararlo. Si necesitas cancelarlo, habla con el personal.",
-  "cancelar.error": "No se pudo cancelar. Inténtalo otra vez."
+  "cancelar.error": "No se pudo cancelar. Inténtalo otra vez.",
+  "recomendaciones.titulo": "Combina bien con tu pedido",
+  "recomendaciones.motivo.combina": "Otros clientes lo piden con {producto}",
+  "recomendaciones.motivo.popular": "De lo más pedido en Angie",
+  "recomendaciones.motivo.complemento": "Para acompañar tu pedido",
+  "recomendaciones.masPedidos": "Lo más pedido",
+  "recomendaciones.masPedidosSub": "Lo que más piden nuestros clientes"
 }

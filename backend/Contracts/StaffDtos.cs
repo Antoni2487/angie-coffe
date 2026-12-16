@@ -16,7 +16,10 @@ public record ProductoStaffDto(int Id, string Categoria, string NombreEs, decima
 
 public record MesaStaffDto(int Id, int Numero, string Codigo, bool Activa);
 
-public record MetricasDto(int TotalPedidos, decimal VentasTotales, decimal TicketPromedio, double? PuntajePromedio, int TotalValoraciones, List<TopProductoDto> TopProductos, List<PedidosHoraDto> PedidosPorHora);
+public record MetricasDto(int TotalPedidos, decimal VentasTotales, decimal TicketPromedio, double? PuntajePromedio, int TotalValoraciones, List<TopProductoDto> TopProductos, List<PedidosHoraDto> PedidosPorHora, RecomendacionesMetricaDto Recomendaciones);
+
+/// <summary>Efecto de las recomendaciones: ventas que vinieron de un producto sugerido.</summary>
+public record RecomendacionesMetricaDto(int PedidosConRecomendacion, int Unidades, decimal Ventas, decimal PorcentajeVentas);
 
 public record TopProductoDto(string Nombre, int Cantidad);
 

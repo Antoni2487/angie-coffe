@@ -25,6 +25,7 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<Hora>();
 builder.Services.AddScoped<MetricasService>();
 builder.Services.AddScoped<CsvExporter>();
+builder.Services.AddScoped<RecomendacionService>();
 
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

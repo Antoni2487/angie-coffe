@@ -9,6 +9,8 @@ export interface CartItem {
   cantidad: number;
   /** El servidor respondió que este producto se agotó. */
   agotado?: boolean;
+  /** Lo agregó desde una recomendación (se envía al servidor para medir su efecto). */
+  recomendado?: boolean;
 }
 
 interface Guardado { items: CartItem[]; nota: string; }
@@ -36,8 +38,11 @@ export class CartStore {
     return this.items().find(i => i.producto.id === productoId)?.cantidad ?? 0;
   }
 
-  add(producto: ProductoMenu): void {
+  add(producto: ProductoMenu, recomendado = false): void {
     this.setCantidad(producto.id, this.cantidadDe(producto.id) + 1, producto);
+    if (!recomendado || this.cantidadDe(producto.id) === 0) return;
+    this.items.update(items => items.map(i => (i.producto.id === producto.id ? { ...i, recomendado: true } : i)));
+    this.guardar();
   }
 
   remove(producto: ProductoMenu): void {

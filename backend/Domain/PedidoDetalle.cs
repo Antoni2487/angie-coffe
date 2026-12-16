@@ -10,4 +10,6 @@ public class PedidoDetalle
     /// <summary>Precio al momento del pedido (snapshot).</summary>
     public decimal PrecioUnitario { get; set; }
     public decimal Subtotal { get; set; }
+    /// <summary>Lo agregó el cliente desde una recomendación del sistema.</summary>
+    public bool Recomendado { get; set; }
 }

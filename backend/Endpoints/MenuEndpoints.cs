@@ -1,5 +1,6 @@
 using AngieCoffe.Api.Contracts;
 using AngieCoffe.Api.Data;
+using AngieCoffe.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AngieCoffe.Api.Endpoints;
@@ -29,6 +30,15 @@ public static class MenuEndpoints
                         .ToList()))
                 .ToListAsync(ct);
             return Results.Ok(categorias.Where(c => c.Productos.Count > 0));
+        });
+
+        // ?productos=1,2,3 → sugerencias para ese carrito; sin parámetro, solo "lo más pedido".
+        api.MapGet("/recomendaciones", async (string? productos, RecomendacionService servicio, CancellationToken ct) =>
+        {
+            var ids = (productos ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(s => int.TryParse(s, out var id) ? id : 0).Where(id => id > 0)
+                .Distinct().Take(RecomendacionService.MaxCarrito).ToList();
+            return Results.Ok(await servicio.SugerirAsync(ids, ct));
         });
 
         return api;

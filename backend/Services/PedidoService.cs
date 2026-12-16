@@ -22,7 +22,7 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
         // Un mismo producto repetido se suma en una sola línea.
         var items = req.Items
             .GroupBy(i => i.ProductoId)
-            .Select(g => (ProductoId: g.Key, Cantidad: g.Sum(i => i.Cantidad)))
+            .Select(g => (ProductoId: g.Key, Cantidad: g.Sum(i => i.Cantidad), Recomendado: g.Any(i => i.Recomendado)))
             .ToList();
         if (items.Count > LineasMaximas || items.Any(i => i.Cantidad > CantidadMaxima))
             return CantidadInvalida();
@@ -60,7 +60,8 @@ public class PedidoService(AppDbContext db, TimeProvider reloj)
                     ProductoId = i.ProductoId,
                     Cantidad = i.Cantidad,
                     PrecioUnitario = precio,
-                    Subtotal = precio * i.Cantidad
+                    Subtotal = precio * i.Cantidad,
+                    Recomendado = i.Recomendado
                 };
             }).ToList()
         };

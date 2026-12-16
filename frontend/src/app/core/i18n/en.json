@@ -81,5 +81,11 @@
   "cancelar.si": "Yes, cancel",
   "cancelar.no": "No, keep it",
   "cancelar.tarde": "We've already started preparing it. To cancel, please talk to our staff.",
-  "cancelar.error": "Couldn't cancel. Please try again."
+  "cancelar.error": "Couldn't cancel. Please try again.",
+  "recomendaciones.titulo": "Goes well with your order",
+  "recomendaciones.motivo.combina": "Guests often order it with {producto}",
+  "recomendaciones.motivo.popular": "One of our most ordered",
+  "recomendaciones.motivo.complemento": "To round off your order",
+  "recomendaciones.masPedidos": "Most ordered",
+  "recomendaciones.masPedidosSub": "What our guests order most"
 }

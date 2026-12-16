@@ -19,13 +19,16 @@ public class MetricasService(AppDbContext db, Hora hora)
                 p.Total,
                 p.CreadoEn,
                 Puntaje = p.Valoracion == null ? (int?)null : p.Valoracion.Puntaje,
-                Items = p.Detalles.Select(d => new { d.Producto!.NombreEs, d.Cantidad }).ToList()
+                Items = p.Detalles.Select(d => new { d.Producto!.NombreEs, d.Cantidad, d.Subtotal, d.Recomendado }).ToList()
             })
             .ToListAsync(ct);
 
         var total = pedidos.Count;
         var ventas = pedidos.Sum(p => p.Total);
         var puntajes = pedidos.Where(p => p.Puntaje is not null).Select(p => p.Puntaje!.Value).ToList();
+
+        var recomendados = pedidos.SelectMany(p => p.Items).Where(i => i.Recomendado).ToList();
+        var ventasRecomendadas = recomendados.Sum(i => i.Subtotal);
 
         return new MetricasDto(
             TotalPedidos: total,
@@ -41,6 +44,11 @@ public class MetricasService(AppDbContext db, Hora hora)
             PedidosPorHora: pedidos
                 .GroupBy(p => hora.ALocal(p.CreadoEn).Hour)
                 .Select(g => new PedidosHoraDto(g.Key, g.Count()))
-                .OrderBy(h => h.Hora).ToList());
+                .OrderBy(h => h.Hora).ToList(),
+            Recomendaciones: new RecomendacionesMetricaDto(
+                PedidosConRecomendacion: pedidos.Count(p => p.Items.Any(i => i.Recomendado)),
+                Unidades: recomendados.Sum(i => i.Cantidad),
+                Ventas: ventasRecomendadas,
+                PorcentajeVentas: ventas == 0 ? 0m : Math.Round(ventasRecomendadas / ventas, 4, MidpointRounding.AwayFromZero)));
     }
 }

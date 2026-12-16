@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { MenuService } from '../../core/api/menu.service';
 import { PedidosService } from '../../core/api/pedidos.service';
 import { CartStore, CANTIDAD_MAXIMA, NOTA_MAXIMA } from '../../core/cart/cart.store';
 import { TranslationService } from '../../core/i18n/translation.service';
-import { ErrorApi } from '../../core/models/api.models';
+import { ErrorApi, Sugerencia } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
 import { ClienteHeaderComponent } from '../cliente-header.component';
 import { usarMesa } from '../mesa';
@@ -80,6 +81,30 @@ import { guardarUltimoPedido } from '../ultimo-pedido';
           </div>
         </section>
 
+        @if (sugerencias().length > 0) {
+          <section data-testid="sugerencias" class="mt-6 rounded-2xl bg-papel p-4 ring-1 ring-linea sm:p-5" aria-labelledby="titulo-sugerencias">
+            <h2 id="titulo-sugerencias" class="flex items-center gap-2 text-lg font-extrabold text-espresso">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-mostaza" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>
+              {{ i18n.t('recomendaciones.titulo') }}
+            </h2>
+            <ul class="mt-2 divide-y divide-linea">
+              @for (s of sugerencias(); track s.producto.id) {
+                @let nombre = i18n.pick(s.producto.nombreEs, s.producto.nombreEn);
+                <li class="flex items-center gap-3 py-3">
+                  <div class="min-w-0 flex-1">
+                    <p class="leading-snug font-bold">{{ nombre }} <span class="precio font-bold whitespace-nowrap text-espresso">· {{ s.producto.precio | soles }}</span></p>
+                    <p class="mt-0.5 text-sm leading-snug text-gris">{{ motivo(s) }}</p>
+                  </div>
+                  <button type="button" class="btn-secundario min-h-11 shrink-0 gap-1.5 px-4 text-[0.9375rem]"
+                    [attr.aria-label]="i18n.t('carta.agregar', { producto: nombre })" (click)="agregarSugerencia(s)">
+                    <span aria-hidden="true" class="text-lg leading-none">+</span>{{ i18n.t('carta.agregarCorto') }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
         @if (error(); as msg) {
           <p class="mt-6 flex gap-3 rounded-xl bg-vino/8 px-4 py-3 font-semibold text-vino ring-1 ring-vino/25" role="alert">
             <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
@@ -117,6 +142,42 @@ export class CarritoComponent implements OnInit {
   readonly codigo = input.required<string>();
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly sugerencias = signal<Sugerencia[]>([]);
+  private readonly menu = inject(MenuService);
+  /** Ids del carrito (ordenados): las sugerencias se piden de nuevo solo si cambia qué hay, no cuánto. */
+  private readonly idsCarrito = computed(() => this.cart.items().map(i => i.producto.id).sort((a, b) => a - b).join(','));
+  private consulta = 0;
+
+  constructor() {
+    effect(() => {
+      const ids = this.idsCarrito();
+      untracked(() => this.cargarSugerencias(ids));
+    });
+  }
+
+  private cargarSugerencias(ids: string): void {
+    const n = ++this.consulta;
+    if (!ids) {
+      this.sugerencias.set([]);
+      return;
+    }
+    this.menu.recomendaciones(ids.split(',').map(Number)).subscribe({
+      next: r => { if (n === this.consulta) this.sugerencias.set(r.sugeridos); },
+      // Las sugerencias son un extra: si fallan, el carrito sigue funcionando sin ellas.
+      error: () => { if (n === this.consulta) this.sugerencias.set([]); }
+    });
+  }
+
+  protected motivo(s: Sugerencia): string {
+    const con = this.cart.items().find(i => i.producto.id === s.conProductoId)?.producto;
+    if (s.motivo === 'combina' && con)
+      return this.i18n.t('recomendaciones.motivo.combina', { producto: this.i18n.pick(con.nombreEs, con.nombreEn) });
+    return this.i18n.t(s.motivo === 'complemento' ? 'recomendaciones.motivo.complemento' : 'recomendaciones.motivo.popular');
+  }
+
+  protected agregarSugerencia(s: Sugerencia): void {
+    this.cart.add(s.producto, true);
+  }
 
   ngOnInit(): void {
     this.cart.init(this.codigo());
@@ -137,7 +198,7 @@ export class CarritoComponent implements OnInit {
       codigoMesa: this.codigo(),
       idioma: this.i18n.lang(),
       nota: nota || null,
-      items: this.cart.items().map(i => ({ productoId: i.producto.id, cantidad: i.cantidad }))
+      items: this.cart.items().map(i => ({ productoId: i.producto.id, cantidad: i.cantidad, ...(i.recomendado ? { recomendado: true } : {}) }))
     }).subscribe({
       next: p => {
         this.cart.clear();

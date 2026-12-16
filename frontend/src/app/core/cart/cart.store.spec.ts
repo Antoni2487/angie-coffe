@@ -73,4 +73,13 @@ describe('CartStore', () => {
     expect(s.items().find(i => i.producto.id === 3)?.agotado).toBeFalsy();
     expect(s.hayAgotados()).toBe(true);
   });
+
+  it('add con recomendado marca el ítem y lo conserva al guardar', () => {
+    const s = nuevaStore('mesa1');
+    s.add(capuccino);
+    s.add(brownie, true);
+    expect(s.items().find(i => i.producto.id === 9)?.recomendado).toBe(true);
+    expect(s.items().find(i => i.producto.id === 3)?.recomendado).toBeFalsy();
+    expect(nuevaStore('mesa1').items().find(i => i.producto.id === 9)?.recomendado).toBe(true);
+  });
 });

@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { StaffService } from '../../core/api/staff.service';
 import { Metricas } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
@@ -12,7 +12,7 @@ function hoyLocal(): string {
 
 @Component({
   selector: 'app-metricas',
-  imports: [SolesPipe, DecimalPipe],
+  imports: [SolesPipe, DecimalPipe, PercentPipe],
   template: `
     <main class="mx-auto max-w-[90rem] px-4 py-5 sm:px-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
@@ -62,6 +62,17 @@ function hoyLocal(): string {
             </dd>
           </div>
         </dl>
+
+        <section data-testid="metrica-recomendaciones" class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl bg-espresso px-5 py-4 text-white">
+          <h2 class="flex items-center gap-2 font-extrabold">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-mostaza" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>
+            Ventas por recomendaciones
+          </h2>
+          <p><span class="precio text-2xl font-extrabold text-mostaza">{{ m.recomendaciones.ventas | soles }}</span>
+            <span class="text-white/75"> · {{ m.recomendaciones.porcentajeVentas | percent: '1.0-1' }} de las ventas</span></p>
+          <p class="text-white/75">{{ m.recomendaciones.unidades }} {{ m.recomendaciones.unidades === 1 ? 'producto sugerido' : 'productos sugeridos' }} en
+            {{ m.recomendaciones.pedidosConRecomendacion }} {{ m.recomendaciones.pedidosConRecomendacion === 1 ? 'pedido' : 'pedidos' }}</p>
+        </section>
 
         @if (m.totalPedidos === 0) {
           <p class="mt-10 text-lg text-gris">No hay pedidos en estas fechas. Prueba con otro rango.</p>

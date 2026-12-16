@@ -50,6 +50,35 @@ import { UltimoPedido, leerUltimoPedido } from '../ultimo-pedido';
             </a>
           }
 
+          @if (masPedidos().length > 0 && !cargando()) {
+            <section data-testid="mas-pedidos" class="mt-3 -mx-5 lg:mx-0" aria-labelledby="h-mas-pedidos">
+              <div class="px-5 lg:px-0">
+                <h2 id="h-mas-pedidos" class="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap text-espresso">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-mostaza" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/></svg>
+                  {{ i18n.t('recomendaciones.masPedidos') }}
+                </h2>
+                <p class="text-sm text-gris">{{ i18n.t('recomendaciones.masPedidosSub') }}</p>
+              </div>
+              <ul class="mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:px-0">
+                @for (p of masPedidos(); track p.id; let i = $index) {
+                  @let nombre = i18n.pick(p.nombreEs, p.nombreEn);
+                  <li class="flex w-44 shrink-0 snap-start flex-col justify-between gap-3 rounded-2xl bg-papel p-4 ring-1 ring-linea lg:w-auto">
+                    <div>
+                      <span class="precio text-xs font-extrabold text-vino">#{{ i + 1 }}</span>
+                      <p class="leading-snug font-bold">{{ nombre }}</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="precio font-bold text-espresso">{{ p.precio | soles }}</span>
+                      <button type="button" (click)="agregar(p, true)" [disabled]="cart.cantidadDe(p.id) >= max"
+                        [attr.aria-label]="i18n.t('carta.agregar', { producto: nombre })"
+                        class="grid size-10 place-items-center rounded-full bg-espresso text-xl font-bold text-white hover:bg-espresso-claro disabled:opacity-40">+</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
           @if (cargando()) {
             <div class="space-y-6 py-6" aria-live="polite">
               <span class="solo-lector">{{ i18n.t('carta.cargando') }}</span>
@@ -174,6 +203,7 @@ export class CartaComponent implements OnInit {
   protected readonly activa = signal<number | null>(null);
   protected readonly rebote = signal(false);
   protected readonly anuncio = signal('');
+  protected readonly masPedidos = signal<ProductoMenu[]>([]);
   private readonly navCategorias = viewChild<ElementRef<HTMLUListElement>>('navCategorias');
   private observador?: IntersectionObserver;
 
@@ -193,6 +223,8 @@ export class CartaComponent implements OnInit {
     this.cart.init(this.codigo());
     this.mesa.cargar(this.codigo());
     this.cargar();
+    // Extra: si falla, la carta se muestra igual sin la franja.
+    this.menu.recomendaciones().subscribe({ next: r => this.masPedidos.set(r.masPedidos), error: () => this.masPedidos.set([]) });
   }
 
   cargar(): void {
@@ -212,8 +244,8 @@ export class CartaComponent implements OnInit {
     });
   }
 
-  protected agregar(p: ProductoMenu): void {
-    this.cart.add(p);
+  protected agregar(p: ProductoMenu, recomendado = false): void {
+    this.cart.add(p, recomendado);
     this.anuncio.set(this.i18n.t('carta.agregado', { producto: this.i18n.pick(p.nombreEs, p.nombreEn) }));
     this.rebote.set(false);
     requestAnimationFrame(() => this.rebote.set(true));
