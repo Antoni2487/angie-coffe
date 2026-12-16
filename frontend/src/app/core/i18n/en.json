@@ -87,5 +87,20 @@
   "recomendaciones.motivo.popular": "One of our most ordered",
   "recomendaciones.motivo.complemento": "To round off your order",
   "recomendaciones.masPedidos": "Most ordered",
-  "recomendaciones.masPedidosSub": "What our guests order most"
+  "recomendaciones.masPedidosSub": "What our guests order most",
+  "chat.abrir": "Ask Angie",
+  "chat.subtitulo": "Your virtual server · I'll help you choose",
+  "chat.cerrar": "Close chat",
+  "chat.saludo": "Hi! I'm Angie 👋 Tell me what you're craving, how many of you there are or your budget, and I'll suggest something from the menu.",
+  "chat.placeholder": "Type your question…",
+  "chat.enviar": "Send message",
+  "chat.escribiendo": "Angie is typing",
+  "chat.agregado": "Added",
+  "chat.aviso": "AI-generated answers. Check your order before sending it.",
+  "chat.error": "I couldn't answer. Please try again.",
+  "chat.errorOcupado": "I'm helping a lot of tables. Try again in a moment.",
+  "chat.atajo.recomienda": "What do you recommend?",
+  "chat.atajo.dulce": "Something sweet",
+  "chat.atajo.compartir": "To share for 2",
+  "chat.atajo.presupuesto": "I have S/ 20"
 }

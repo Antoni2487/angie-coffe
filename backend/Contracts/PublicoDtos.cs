@@ -27,6 +27,17 @@ public record SugerenciaDto(ProductoMenuDto Producto, string Motivo, int? ConPro
 
 public record RecomendacionesDto(List<ProductoMenuDto> MasPedidos, List<SugerenciaDto> Sugeridos);
 
+public record ChatMensajeDto(string Rol, string Texto);
+
+/// <param name="Carrito">Ids de los productos que ya tiene en su pedido.</param>
+public record ChatRequest(string? CodigoMesa, string? Idioma, List<ChatMensajeDto>? Mensajes, List<int>? Carrito);
+
+public record ProductoSugeridoDto(ProductoMenuDto Producto, int Cantidad);
+
+public record ChatRespuestaDto(string Respuesta, List<ProductoSugeridoDto> Productos);
+
+public record ChatEstadoDto(bool Disponible);
+
 public record CancelarPedidoRequest(string? Token);
 
 public record PedirCuentaRequest(string? Token, string? MetodoPago);

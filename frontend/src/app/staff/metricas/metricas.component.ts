@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { StaffService } from '../../core/api/staff.service';
-import { Metricas } from '../../core/models/api.models';
+import { Idea, Metricas, TipoIdea } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
 
 /** Fecha local en formato AAAA-MM-DD. */
@@ -25,6 +25,7 @@ function hoyLocal(): string {
             <input type="date" class="campo mt-1 block w-full sm:w-auto" [value]="hasta()" (change)="hasta.set($any($event.target).value)" required />
           </label>
           <button type="submit" class="btn-primario">Ver resultados</button>
+          <button type="button" class="btn-secundario" (click)="ultimos30()">Últimos 30 días</button>
           <button type="button" class="btn-secundario" (click)="exportar()" [disabled]="exportando()">
             {{ exportando() ? 'Exportando…' : 'Exportar CSV' }}
           </button>
@@ -73,6 +74,25 @@ function hoyLocal(): string {
           <p class="text-white/75">{{ m.recomendaciones.unidades }} {{ m.recomendaciones.unidades === 1 ? 'producto sugerido' : 'productos sugeridos' }} en
             {{ m.recomendaciones.pedidosConRecomendacion }} {{ m.recomendaciones.pedidosConRecomendacion === 1 ? 'pedido' : 'pedidos' }}</p>
         </section>
+
+        @if (ideas().length > 0) {
+          <section class="mt-6" aria-labelledby="t-ideas" data-testid="ideas">
+            <h2 id="t-ideas" class="flex items-center gap-2 text-lg font-extrabold text-espresso">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-dato" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>
+              Ideas para el negocio
+            </h2>
+            <p class="text-sm text-gris">Calculadas con los pedidos de las fechas elegidas</p>
+            <ul class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              @for (i of ideas(); track i.titulo) {
+                <li class="rounded-2xl bg-papel p-4 ring-1 ring-linea border-l-4" [class]="borde(i.tipo)">
+                  <p class="text-xs font-extrabold tracking-wide uppercase" [class]="color(i.tipo)">{{ etiqueta(i.tipo) }}</p>
+                  <p class="mt-1 font-extrabold leading-snug">{{ i.titulo }}</p>
+                  <p class="mt-1 text-sm text-gris">{{ i.detalle }}</p>
+                </li>
+              }
+            </ul>
+          </section>
+        }
 
         @if (m.totalPedidos === 0) {
           <p class="mt-10 text-lg text-gris">No hay pedidos en estas fechas. Prueba con otro rango.</p>
@@ -153,6 +173,7 @@ export class MetricasComponent implements OnInit {
   protected readonly m = signal<Metricas | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly exportando = signal(false);
+  protected readonly ideas = signal<Idea[]>([]);
   protected readonly horaActiva = signal<{ hora: number; cantidad: number } | null>(null);
 
   protected readonly maxTop = computed(() => Math.max(1, ...(this.m()?.topProductos.map(t => t.cantidad) ?? [])));
@@ -179,10 +200,32 @@ export class MetricasComponent implements OnInit {
       return;
     }
     this.error.set(null);
+    // Las ideas son un extra: si fallan, las métricas se muestran igual.
+    this.staff.ideas(this.desde(), this.hasta()).subscribe({ next: i => this.ideas.set(i), error: () => this.ideas.set([]) });
     this.staff.metricas(this.desde(), this.hasta()).subscribe({
       next: m => this.m.set(m),
       error: () => this.error.set('No se pudieron cargar las métricas. Revisa la conexión e inténtalo otra vez.')
     });
+  }
+
+  ultimos30(): void {
+    const d = new Date();
+    d.setDate(d.getDate() - 29);
+    this.desde.set(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+    this.hasta.set(hoyLocal());
+    this.cargar();
+  }
+
+  protected etiqueta(t: TipoIdea): string {
+    return { oportunidad: 'Oportunidad', alerta: 'Atención', logro: 'Buen trabajo', info: 'Dato' }[t] ?? 'Dato';
+  }
+
+  protected color(t: TipoIdea): string {
+    return { oportunidad: 'text-dato', alerta: 'text-vino', logro: 'text-hoja', info: 'text-gris' }[t] ?? 'text-gris';
+  }
+
+  protected borde(t: TipoIdea): string {
+    return { oportunidad: 'border-dato', alerta: 'border-vino', logro: 'border-hoja', info: 'border-linea' }[t] ?? 'border-linea';
   }
 
   exportar(): void {

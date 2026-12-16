@@ -7,12 +7,13 @@ import { CategoriaMenu, ProductoMenu } from '../../core/models/api.models';
 import { SolesPipe } from '../../shared/soles.pipe';
 import { ClienteHeaderComponent } from '../cliente-header.component';
 import { QrInvalidoComponent } from '../qr-invalido.component';
+import { AngieChatComponent } from '../chat/angie-chat.component';
 import { usarMesa } from '../mesa';
 import { UltimoPedido, leerUltimoPedido } from '../ultimo-pedido';
 
 @Component({
   selector: 'app-carta',
-  imports: [RouterLink, SolesPipe, ClienteHeaderComponent, QrInvalidoComponent],
+  imports: [RouterLink, SolesPipe, ClienteHeaderComponent, QrInvalidoComponent, AngieChatComponent],
   template: `
     <app-cliente-header [codigo]="codigo()" [mesa]="mesa.numero()" />
 
@@ -181,6 +182,8 @@ import { UltimoPedido, leerUltimoPedido } from '../ultimo-pedido';
           </a>
         </div>
       }
+
+      <app-angie-chat [codigo]="codigo()" [conBarra]="cart.count() > 0" />
 
       <p class="solo-lector" aria-live="polite">{{ anuncio() }}</p>
     }

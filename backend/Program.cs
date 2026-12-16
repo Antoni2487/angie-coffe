@@ -26,6 +26,9 @@ builder.Services.AddSingleton<Hora>();
 builder.Services.AddScoped<MetricasService>();
 builder.Services.AddScoped<CsvExporter>();
 builder.Services.AddScoped<RecomendacionService>();
+builder.Services.AddSingleton<IModeloChat, ClaudeModeloChat>();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddScoped<IdeasService>();
 
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -44,6 +47,7 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy(PedidoEndpoints.PoliticaPedidos, ctx => PorIp(ctx, config.GetValue("RateLimit:PedidosPorMinuto", 30)));
     o.AddPolicy(AuthEndpoints.PoliticaLogin, ctx => PorIp(ctx, config.GetValue("RateLimit:LoginPorMinuto", 10)));
+    o.AddPolicy(MenuEndpoints.PoliticaChat, ctx => PorIp(ctx, config.GetValue("RateLimit:ChatPorMinuto", 12)));
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

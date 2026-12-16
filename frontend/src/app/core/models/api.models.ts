@@ -28,6 +28,14 @@ export type MotivoSugerencia = 'combina' | 'popular' | 'complemento';
 
 export interface Sugerencia { producto: ProductoMenu; motivo: MotivoSugerencia; conProductoId: number | null; }
 
+export type RolChat = 'cliente' | 'angie';
+
+export interface ProductoSugerido { producto: ProductoMenu; cantidad: number; }
+
+export interface ChatRequest { codigoMesa: string; idioma: Idioma; mensajes: { rol: RolChat; texto: string }[]; carrito: number[]; }
+
+export interface ChatRespuesta { respuesta: string; productos: ProductoSugerido[]; }
+
 export interface Recomendaciones { masPedidos: ProductoMenu[]; sugeridos: Sugerencia[]; }
 
 export interface CrearPedidoRequest {
@@ -104,6 +112,10 @@ export interface Metricas {
   pedidosPorHora: { hora: number; cantidad: number }[];
   recomendaciones: { pedidosConRecomendacion: number; unidades: number; ventas: number; porcentajeVentas: number };
 }
+
+export type TipoIdea = 'oportunidad' | 'alerta' | 'logro' | 'info';
+
+export interface Idea { tipo: TipoIdea; titulo: string; detalle: string; }
 
 /** Cuerpo de error de la API. */
 export interface ErrorApi { codigo: string; mensaje: string; productoId?: number; }

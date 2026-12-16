@@ -28,6 +28,7 @@ describe('CartaComponent', () => {
     http.expectOne(`${environment.apiUrl}/mesas/k7f2q9`).flush({ numero: 4 });
     http.expectOne(`${environment.apiUrl}/menu`).flush([]);
     http.expectOne(`${environment.apiUrl}/recomendaciones`).flush({ masPedidos, sugeridos: [] });
+    http.expectOne(`${environment.apiUrl}/chat`).flush({ disponible: false });
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }

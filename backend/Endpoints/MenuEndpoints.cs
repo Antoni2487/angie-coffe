@@ -7,6 +7,8 @@ namespace AngieCoffe.Api.Endpoints;
 
 public static class MenuEndpoints
 {
+    public const string PoliticaChat = "chat";
+
     public static RouteGroupBuilder MapMenuEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/mesas/{codigo}", async (string codigo, AppDbContext db, CancellationToken ct) =>
@@ -40,6 +42,15 @@ public static class MenuEndpoints
                 .Distinct().Take(RecomendacionService.MaxCarrito).ToList();
             return Results.Ok(await servicio.SugerirAsync(ids, ct));
         });
+
+        // Chat con "Angie": la interfaz muestra el botón solo si hay una clave configurada.
+        api.MapGet("/chat", (ChatService chat) => Results.Ok(new ChatEstadoDto(chat.Disponible)));
+
+        api.MapPost("/chat", async (ChatRequest req, ChatService chat, CancellationToken ct) =>
+        {
+            var r = await chat.ResponderAsync(req, ct);
+            return r.Ok ? Results.Ok(r.Valor) : r.Error!.ToResult();
+        }).RequireRateLimiting(PoliticaChat);
 
         return api;
     }

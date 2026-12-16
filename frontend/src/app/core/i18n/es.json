@@ -87,5 +87,20 @@
   "recomendaciones.motivo.popular": "De lo más pedido en Angie",
   "recomendaciones.motivo.complemento": "Para acompañar tu pedido",
   "recomendaciones.masPedidos": "Lo más pedido",
-  "recomendaciones.masPedidosSub": "Lo que más piden nuestros clientes"
+  "recomendaciones.masPedidosSub": "Lo que más piden nuestros clientes",
+  "chat.abrir": "Pregúntale a Angie",
+  "chat.subtitulo": "Tu mesera virtual · te ayudo a elegir",
+  "chat.cerrar": "Cerrar el chat",
+  "chat.saludo": "¡Hola! Soy Angie 👋 Cuéntame qué se te antoja, para cuántos es o cuánto quieres gastar, y te recomiendo algo de la carta.",
+  "chat.placeholder": "Escribe tu pregunta…",
+  "chat.enviar": "Enviar mensaje",
+  "chat.escribiendo": "Angie está escribiendo",
+  "chat.agregado": "Agregado",
+  "chat.aviso": "Respuestas generadas con IA. Revisa tu pedido antes de enviarlo.",
+  "chat.error": "No pude responder. Inténtalo otra vez.",
+  "chat.errorOcupado": "Estoy atendiendo muchas mesas. Inténtalo en un momento.",
+  "chat.atajo.recomienda": "¿Qué me recomiendas?",
+  "chat.atajo.dulce": "Algo dulce",
+  "chat.atajo.compartir": "Para compartir entre 2",
+  "chat.atajo.presupuesto": "Tengo S/ 20"
 }

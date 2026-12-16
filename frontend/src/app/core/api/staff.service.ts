@@ -2,8 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  CategoriaAdmin, CategoriaGuardar, CuentaStaff, EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoAdmin, ProductoGuardar, ProductoStaff
-} from '../models/api.models';
+  CategoriaAdmin, CategoriaGuardar, CuentaStaff, EstadoPedido, MesaStaff, Metricas, PedidoStaff, ProductoAdmin, ProductoGuardar, ProductoStaff, Idea } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
@@ -36,6 +35,10 @@ export class StaffService {
 
   mesas() {
     return this.http.get<MesaStaff[]>(`${this.base}/mesas`);
+  }
+
+  ideas(desde: string, hasta: string) {
+    return this.http.get<Idea[]>(`${this.base}/ideas`, { params: new HttpParams().set('desde', desde).set('hasta', hasta) });
   }
 
   metricas(desde: string, hasta: string) {

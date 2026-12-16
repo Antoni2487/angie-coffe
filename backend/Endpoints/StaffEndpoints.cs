@@ -71,6 +71,12 @@ public static class StaffEndpoints
             return Results.Ok(await metricas.CalcularAsync(d, h, ct));
         });
 
+        staff.MapGet("/ideas", async (string? desde, string? hasta, IdeasService ideas, CancellationToken ct) =>
+        {
+            if (!LeerRango(desde, hasta, out var d, out var h, out var error)) return error!.ToResult();
+            return Results.Ok(await ideas.GenerarAsync(d, h, ct));
+        });
+
         staff.MapGet("/export/pedidos.csv", async (string? desde, string? hasta, CsvExporter exporter, Hora hora, CancellationToken ct) =>
         {
             if (!LeerRango(desde, hasta, out var d, out var h, out var error)) return error!.ToResult();

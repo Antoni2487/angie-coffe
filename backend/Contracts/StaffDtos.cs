@@ -21,6 +21,9 @@ public record MetricasDto(int TotalPedidos, decimal VentasTotales, decimal Ticke
 /// <summary>Efecto de las recomendaciones: ventas que vinieron de un producto sugerido.</summary>
 public record RecomendacionesMetricaDto(int PedidosConRecomendacion, int Unidades, decimal Ventas, decimal PorcentajeVentas);
 
+/// <param name="Tipo">oportunidad | alerta | logro | info</param>
+public record IdeaDto(string Tipo, string Titulo, string Detalle);
+
 public record TopProductoDto(string Nombre, int Cantidad);
 
 public record PedidosHoraDto(int Hora, int Cantidad);

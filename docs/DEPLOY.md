@@ -20,6 +20,9 @@
 | `Staff__PasswordHash` | (hash generado con `dotnet run -- hash-password "<clave>"`) | Nunca la contraseña en texto plano |
 | `Cors__Origen` | `https://angie-coffe.vercel.app` | Dominio del front (varios: separados por coma) |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | |
+| `Chat__ApiKey` | (clave de la API de Claude, `sk-ant-...`) | Activa el chat "Pregúntale a Angie". Sin ella la carta funciona igual y el botón no aparece |
+| `Chat__Modelo` | `claude-haiku-5-5` | Opcional. Modelo de Claude que usa Angie |
+| `RateLimit__ChatPorMinuto` | `12` | Opcional. Mensajes por minuto por IP al chat |
 
 ### Frontend (Vercel)
 
@@ -53,6 +56,14 @@ export const environment = {
 5. **QR:** entrar a `/staff/qr` en producción e imprimir. Si cambia el dominio, se regeneran.
 
 **Health check en Render:** usa la ruta `/` (responde `{"servicio":"Angie Coffe API","estado":"ok"}`).
+
+## Chat con IA ("Pregúntale a Angie")
+
+1. Crea una cuenta en [console.anthropic.com](https://console.anthropic.com), carga saldo y genera una API key en **API Keys**.
+2. En Render → servicio → **Environment**, agrega `Chat__ApiKey` con esa clave y guarda (Render redespliega solo).
+3. Abre la carta: debe aparecer el botón **Pregúntale a Angie**. `GET /api/chat` responde `{"disponible":true}`.
+
+La clave queda solo en el servidor: el navegador nunca la ve. El modelo solo puede sugerir productos disponibles de la carta (el servidor descarta cualquier otro) y no crea pedidos: el cliente decide con el botón **Agregar**. Conviene poner un límite de gasto mensual en la consola de Anthropic.
 
 ## Ojo: arranque en frío de Render
 
