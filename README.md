@@ -88,7 +88,7 @@ dotnet run -- hash-password "mi-clave-segura"
 ## Pruebas
 
 ```bash
-# Backend: 147 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
+# Backend: 164 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
 dotnet test backend/Tests
 
 # Frontend: pruebas unitarias con Vitest
