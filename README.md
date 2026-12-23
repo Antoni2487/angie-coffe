@@ -17,6 +17,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 - Valoración de 1 a 5 estrellas con comentario
 - Pedir la cuenta indicando el método de pago (Yape, Plin, efectivo o transferencia)
 - Cancelar el pedido mientras aún no se prepara
+- Chat "Pregúntale a Angie" para consultas sobre la carta (opcional, se activa con una clave de API)
 
 **Personal (con login)**
 - Panel de pedidos activos con actualización automática
@@ -42,7 +43,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 ## Estructura del repositorio
 
 ```
-angie-coffe-qr/
+angie-coffe/
 ├── frontend/              # Aplicación Angular
 ├── backend/               # API ASP.NET Core
 ├── docs/
@@ -87,7 +88,7 @@ dotnet run -- hash-password "mi-clave-segura"
 ## Pruebas
 
 ```bash
-# Backend: 147 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
+# Backend: 164 pruebas de integración contra PostgreSQL real (Testcontainers, requiere Docker)
 dotnet test backend/Tests
 
 # Frontend: pruebas unitarias con Vitest
