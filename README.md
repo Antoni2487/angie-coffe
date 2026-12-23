@@ -17,6 +17,7 @@ Sistema de pedidos en mesa mediante código QR para cafeterías pequeñas. El cl
 - Valoración de 1 a 5 estrellas con comentario
 - Pedir la cuenta indicando el método de pago (Yape, Plin, efectivo o transferencia)
 - Cancelar el pedido mientras aún no se prepara
+- Chat "Pregúntale a Angie" sobre la carta, con la API de Claude (opcional, se activa con una clave)
 
 **Personal (con login)**
 - Panel de pedidos activos con actualización automática
