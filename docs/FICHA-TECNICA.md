@@ -1,7 +1,5 @@
 # Ficha técnica del prototipo
 
-*Texto pensado para el anexo "Documentación técnica complementaria" y la sección "Producto mínimo viable" del proyecto. Lenguaje no técnico; copiar y adaptar al formato del documento.*
-
 ## Nombre
 Sistema de pedidos por QR – Angie Coffe
 
@@ -43,7 +41,3 @@ Infraestructura en planes gratuitos: S/ 0 mensuales. Impresión de QR: costo mí
 El sistema registra automáticamente cada pedido y su valoración. Para la validación del prototipo se recomienda:
 - Hacer una prueba con al menos 15 usuarios (clientes o compañeros simulando clientes).
 - Exportar los resultados desde el panel (CSV) e incluir: total de pedidos, ticket promedio, puntaje promedio y comentarios relevantes.
-- Adjuntar capturas del panel de métricas y fotos de la prueba.
-
-## Capturas
-*(Insertar: carta, carrito, seguimiento del pedido, panel del personal, métricas, QR impreso en mesa.)*

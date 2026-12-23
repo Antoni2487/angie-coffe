@@ -20,8 +20,8 @@
 | `Staff__PasswordHash` | (hash generado con `dotnet run -- hash-password "<clave>"`) | Nunca la contraseña en texto plano |
 | `Cors__Origen` | `https://angie-coffe.vercel.app` | Dominio del front (varios: separados por coma) |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | |
-| `Chat__ApiKey` | (clave de la API de Claude, `sk-ant-...`) | Activa el chat "Pregúntale a Angie". Sin ella la carta funciona igual y el botón no aparece |
-| `Chat__Modelo` | `claude-haiku-5-5` | Opcional. Modelo de Claude que usa Angie |
+| `Chat__ApiKey` | (clave de la API de Anthropic, `sk-ant-...`) | Activa el chat "Pregúntale a Angie". Sin ella la carta funciona igual y el botón no aparece |
+| `Chat__Modelo` | `claude-haiku-5-5` | Opcional. Modelo que usa el chat |
 | `RateLimit__ChatPorMinuto` | `12` | Opcional. Mensajes por minuto por IP al chat |
 
 ### Frontend (Vercel)
@@ -57,7 +57,7 @@ export const environment = {
 
 **Health check en Render:** usa la ruta `/` (responde `{"servicio":"Angie Coffe API","estado":"ok"}`).
 
-## Chat con IA ("Pregúntale a Angie")
+## Chat "Pregúntale a Angie"
 
 1. Crea una cuenta en [console.anthropic.com](https://console.anthropic.com), carga saldo y genera una API key en **API Keys**.
 2. En Render → servicio → **Environment**, agrega `Chat__ApiKey` con esa clave y guarda (Render redespliega solo).
